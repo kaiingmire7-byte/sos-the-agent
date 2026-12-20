@@ -2888,7 +2888,7 @@
             <div style="display:flex;gap:4px;">
               <button type="button" class="chip-btn selected" onclick="setMarketSortBy('grade')">Grade</button>
               <button type="button" class="chip-btn " onclick="setMarketSortBy('rival')">Grade</button>
-              <button type="button" class="chip-btn " onclick="setMarketSortBy('odds')">Odds</button>
+              <button type="button" class="chip-btn " onclick="setMarketSortBy('available')">Available</button>
             </div>
           </div>
         </div>
@@ -3528,7 +3528,7 @@
           <div class="line"><span>Office Tier</span><strong>Starter Office (Tier 1/3)</strong></div>
           <div class="line"><span>Roster Capacity</span><strong class="font-mono-num">3 Client Slots</strong></div>
           <div class="line"><span>DPF Contract Fee Cap</span><strong class="font-mono-num" style="color:var(--accent-gold);">1.25% (Max 1.25%)</strong></div>
-          <div class="line"><span>NIL &amp; Endorsement Rate</span><strong class="font-mono-num" style="color:var(--accent-gold);">13.5% (12%–15%)</strong></div>
+          <div class="line"><span>Default NIL &amp; Endorsement Rate</span><strong class="font-mono-num" style="color:var(--accent-gold);">13.5% (12%–15%)</strong></div>
           <div class="line"><span>Scouting &amp; Combine Prep</span><strong class="font-mono-num">$1,200</strong></div>
           <div class="line"><span>Reputation</span><strong class="font-mono-num">79/100</strong></div>
           
@@ -3615,7 +3615,7 @@
               <div style="padding:9px 0;border-top:1px solid var(--line-subtle);display:flex;justify-content:space-between;align-items:center;gap:10px;">
                 <div style="min-width:0;">
                   <strong style="font-size:13.5px;display:block;">Lead Talent Scout</strong>
-                  <span style="font-size:11.5px;color:var(--text-secondary);display:block;">Uncovers hidden prospect attributes and boosts recruiting success by +8%.</span>
+                  <span style="font-size:11.5px;color:var(--text-secondary);display:block;">Uncovers hidden prospect attributes and supports scouting coverage.</span>
                   <span class="font-mono-num" style="font-size:11px;color:var(--accent-gold);">$4,800/mo</span>
                 </div>
                 <button type="button" class="btn-action sm primary" onclick="toggleHireStaff('scout')">
@@ -3823,7 +3823,7 @@
   ]);
   // Additional existing handlers are discovered from the game's own static templates
   // during build; no handler name or arbitrary JavaScript from save data is trusted.
-  const extraFns = new Set(['advanceDays','advanceToNextDecision','buyFranchiseStake','closeDrawer','continueExistingCareer','copyCareerJson','cutdownAction','cutdownFinalizeRecap','cutdownSimulateFinal','deleteCareerSave','dominionCrownFinalize','downloadCloudflareZip','draftAdvancePick','draftFinalizeRecap','draftIntervene','draftJumpToNextClient','draftStartTicker','enrollSpotlightQB','executeSponsorDeal','extendClientContract','faAcceptOffer','faFinalizeRecap','faPitTeams','faPushSecurity','faSkipClient','finishTutorial','importCareerJson','listenToClient','markAllInboxRead','markMessageRead','milestoneViewLegacy','openAthleteHub','openAwardsDrawer','openClientConversation','openClientDrawer','openDpfLoreDrawer','openImportExportDrawer','openInboxArchive','openMenuDrawer','openNegotiationDrawer','openNewsDrawer','openProspectDrawer','openRisingStarPicker','openRivalsDrawer','openSponsorPitchDrawer','openTransferPitchDrawer','openTutorialDrawer','openWeeklyLogDrawer','pitchProspect','poachRivalTarget','releaseClient','resetCareer','resetRecruitingBoardFilters','resolveAlertPopup','resolveCareerSpotlight','respondNegotiationCounter','returnToTitleMenu','runProDayCombine','scoutProspect','selectPitchAngle','selectRisingStar','setClientCareerPlan','setClientSubTab','setMarketPosFilter','setMarketSortBy','setMarketStageFilter','setMarketSubTab','setTheme','showNewCareerSetup','showNextCareerMilestone','showTitleHome','stepNeg','submitNegotiationOffer','submitTransferPortalPitch','switchTab','toggleAutoCheckIn','toggleHireStaff','toggleMarketQuickFilter','tradeDeadlineAction','tradeDeadlineFinalize','trainingCampFinalize','trainingCampResolve','triggerClientHoldout','updateNegSlider','upgradeOffice']);
+  const extraFns = new Set(['advanceDays','advanceToNextDecision','buyFranchiseStake','closeDrawer','continueExistingCareer','copyCareerJson','cutdownAction','cutdownFinalizeRecap','cutdownSimulateFinal','deleteCareerSave','dominionCrownFinalize','downloadCloudflareZip','draftAdvancePick','draftFinalizeRecap','draftIntervene','draftJumpToNextClient','draftStartTicker','enrollSpotlightQB','executeSponsorDeal','extendClientContract','faAcceptOffer','faFinalizeRecap','faPitTeams','faPushSecurity','faSkipClient','finishTutorial','importCareerJson','listenToClient','markAllInboxRead','markMessageRead','milestoneViewLegacy','openAthleteHub','openAwardsDrawer','openClientConversation','openClientDrawer','openDpfLoreDrawer','openImportExportDrawer','openInboxArchive','openMenuDrawer','openNegotiationDrawer','openNewsDrawer','openProspectDrawer','openRisingStarPicker','openRivalsDrawer','openSponsorPitchDrawer','openTransferPitchDrawer','openTutorialDrawer','openWeeklyLogDrawer','stepRecruitmentFee','setRecruitmentCash','submitRecruitmentOffer','acceptRecruitmentCounter','walkRecruitment','poachRivalTarget','releaseClient','resetCareer','resetRecruitingBoardFilters','resolveAlertPopup','resolveCareerSpotlight','respondNegotiationCounter','returnToTitleMenu','runProDayCombine','scoutProspect','selectRisingStar','setClientCareerPlan','setClientSubTab','setMarketPosFilter','setMarketSortBy','setMarketStageFilter','setMarketSubTab','setTheme','showNewCareerSetup','showNextCareerMilestone','showTitleHome','stepNeg','submitNegotiationOffer','submitTransferPortalPitch','switchTab','toggleAutoCheckIn','toggleHireStaff','toggleMarketQuickFilter','tradeDeadlineAction','tradeDeadlineFinalize','trainingCampFinalize','trainingCampResolve','triggerClientHoldout','updateNegSlider','upgradeOffice']);
   const safeFn = name => allowedFns.has(name) || extraFns.has(name);
   function safeHandler(code) {
     if (typeof code !== 'string' || code.length > 220) return false;
@@ -4363,7 +4363,7 @@
     ];
 
     const STAFF_ROLES = [
-      { key: "scout", title: "Lead Talent Scout", salary: 4800, desc: "Uncovers hidden prospect attributes and boosts recruiting success by +8%." },
+      { key: "scout", title: "Lead Talent Scout", salary: 4800, desc: "Uncovers hidden prospect attributes and supports scouting coverage." },
       { key: "contracts", title: "Senior Contract Counsel", salary: 6200, desc: "Increases team contract leverage and unlocks higher guaranteed money." },
       { key: "marketing", title: "Brand & NIL Director", salary: 5200, desc: "Boosts sponsorship payouts by +15% and automates client brand appearances." },
       { key: "dev", title: "Player Development Coach", salary: 4600, desc: "Accelerates client ability growth during offseason & combine prep." }
@@ -4590,13 +4590,15 @@
       return Math.round(1200 * (1 - getHqConfig().scoutDiscount));
     }
 
-    function getProContractFeePct() {
+    function getProContractFeePct(client) {
+      if (client && typeof client.negotiatedProFee === "number" && client.negotiatedProFee >= 0.5 && client.negotiatedProFee <= 3) return client.negotiatedProFee;
       const hq = getHqConfig();
       const repScaled = 1.5 + Math.max(0, (state.reputation || 14) - 14) * 0.022;
       return Math.min(hq.maxContractFee, Math.max(1.0, Number(repScaled.toFixed(2))));
     }
 
-    function getMarketingFeePct() {
+    function getMarketingFeePct(client) {
+      if (client && typeof client.negotiatedMarketingFee === "number" && client.negotiatedMarketingFee >= 5 && client.negotiatedMarketingFee <= 15) return client.negotiatedMarketingFee;
       let pct = 12;
       if (state.origin === "marketing" || (state.staff && state.staff.includes("marketing"))) pct += 1.5;
       if ((state.facilityTier || 1) >= 2 || (state.reputation || 0) >= 50) pct += 1.5;
@@ -4873,7 +4875,7 @@
       if (!["All", "Draft Class", "Transfer Portal", "College", "Pro FA"].includes(migrated.marketStageFilter)) migrated.marketStageFilter = "All";
       if (!migrated.marketPosFilter) migrated.marketPosFilter = "All";
       if (!migrated.marketQuickFilter || migrated.marketQuickFilter === "urgent") migrated.marketQuickFilter = "All";
-      if (!["grade", "odds"].includes(migrated.marketSortBy)) migrated.marketSortBy = "grade";
+      if (!["grade", "available"].includes(migrated.marketSortBy)) migrated.marketSortBy = "grade";
       migrated.prospects = migrated.prospects.map((p, idx) => ensureProspectPipelineFields(p, idx));
       migrated.facilityTier = Math.min(3, Math.max(1, Number(migrated.facilityTier || 1)));
       const hqCfg = getHqConfig(migrated.facilityTier);
@@ -4998,8 +5000,8 @@
         {
           kicker: "STEP 2 OF 5 · RECRUITING",
           title: "Sign Your First Client in Market",
-          body: "Open the <strong>Market</strong> tab to scout four pipelines: <strong>Draft Class</strong>, <strong>Transfer Portal</strong>, <strong>College</strong>, and <strong>Pro FA</strong>. Unscouted prospects show an estimated OVR range—running a private eval ($1,200) reveals their exact grade, trait, and gives you <strong>+10% pitch odds</strong>.",
-          tip: "Match your pitch strategy to the player's pipeline (e.g., Combine/Pro Prep for Draft & Pro FA, NIL/Role Placement for Portal) for maximum odds."
+          body: "Open the <strong>Market</strong> tab to scout four pipelines: <strong>Draft Class</strong>, <strong>Transfer Portal</strong>, <strong>College</strong>, and <strong>Pro FA</strong>. Unscouted prospects show an estimated OVR range—running a private eval ($1,200) reveals their exact grade and trait. Athletes state their representation terms up front.",
+          tip: "Balance your commission against the cost of preparation. Athletes may accept, counter, or decline; you only spend cash when they sign."
         },
         {
           kicker: "STEP 3 OF 5 · NEGOTIATIONS",
@@ -5134,6 +5136,7 @@
       state.capital -= buyout;
       p.signed = true;
       p.agentFee = p.askFee || 2.5;
+      delete p.negotiatedProFee; delete p.negotiatedMarketingFee; delete p.recruitCounter;
       p.trust = 74;
       adjustAgencyReputation(3);
       const topRival = (state.rivalAgencies || [])[0];
@@ -6554,7 +6557,7 @@
             if (buyers.length > 0 && (entry.prestige < 91 || inquiries.length === 0)) {
               const buyer = buyers[0];
               const extAav = Math.round(((c.salary || 5000000) * 1.12) / 50000) * 50000;
-              const extComm = Math.round(extAav * (getProContractFeePct() / 100));
+              const extComm = Math.round(extAav * (getProContractFeePct(c) / 100));
               inquiries.push({
                 clientId: c.id,
                 name: c.name,
@@ -6962,7 +6965,7 @@
     function assignDraftedClient(cl, team, pick) {
       const round = Math.ceil(pick / 32);
       const contract = getRookieContractForPick(pick);
-      const feePct = getProContractFeePct();
+      const feePct = getProContractFeePct(cl);
       const totalCommission = Math.round(contract.annual * (feePct / 100));
       const commission = Math.round(totalCommission * 0.40);
       cl.agentFee = feePct;
@@ -7195,7 +7198,7 @@
         const capFitLabel = entry.needMatch
           ? (capRatio <= 0.45 ? "Ideal Fit" : "Need Match")
           : (capRatio > 0.60 ? "Tight Cap" : "Cap Comfort");
-        const commission = Math.round(aav * (getProContractFeePct() / 100));
+        const commission = Math.round(aav * (getProContractFeePct(c) / 100));
 
         const scheme = getTeamSchemeProfile(t, true, c.pos);
         const depth = getProDepthRole(t, c);
@@ -7260,7 +7263,7 @@
         lead.aav = Math.round((lead.aav * bump) / 50000) * 50000;
         lead.totalValue = lead.aav * lead.years;
         lead.guaranteed = Math.round(lead.totalValue * (lead.gtdPct / 100));
-        lead.commission = Math.round(lead.aav * (getProContractFeePct() / 100));
+        lead.commission = Math.round(lead.aav * (getProContractFeePct(state.prospects.find(p=>p.id===cl.id)) / 100));
         lead.pushedCount += 1;
         cl.selectedOfferIdx = leadIdx;
         cl.lastNote = `${lead.teamName} raised their bid to ${fmtMoney(lead.totalValue)} (${fmtMoney(lead.guaranteed)} gtd)!`;
@@ -7281,7 +7284,7 @@
       o.totalValue = o.aav * o.years;
       o.gtdPct = Math.min(90, o.gtdPct + 12);
       o.guaranteed = Math.round(o.totalValue * (o.gtdPct / 100));
-      o.commission = Math.round(o.aav * (getProContractFeePct() / 100));
+      o.commission = Math.round(o.aav * (getProContractFeePct(state.prospects.find(p=>p.id===cl.id)) / 100));
       cl.securityUsed = true;
 
       const realClient = state.prospects.find(p => p.id === cl.id);
@@ -8574,12 +8577,7 @@ function renderSpotlightHtml() {
       const est = getEstGradeRange(p);
       const effectiveGrade = p.scouted ? p.grade : Math.round((est.min + est.max) / 2);
 
-      if (sortBy === "odds") {
-        const defaultAngle = (p.pipelineType === "Draft Class" || p.pipelineType === "Pro FA")
-          ? "combine"
-          : (p.pipelineType === "Transfer Portal" ? "nil" : "dev");
-        return computeProspectPitchOdds(p, defaultAngle);
-      }
+      if (sortBy === "available") return recruitmentBlock(p) ? -100 + effectiveGrade : effectiveGrade + 100;
       return effectiveGrade;
     }
 
@@ -8624,7 +8622,7 @@ function renderSpotlightHtml() {
         } else if (p.pipelineType === "Transfer Portal") {
           metaRow = `${p.eligibility} &middot; Priority: ${p.portalPriority}`;
         } else {
-          metaRow = `Class: ${p.classYear} &middot; Upside: ${p.upsideCeiling}${p.stipend ? ` &middot; $${p.stipend} Stipend` : ""}`;
+          metaRow = `Class: ${p.classYear} &middot; Upside: ${p.upsideCeiling}`;
         }
 
         return `
@@ -8639,7 +8637,7 @@ function renderSpotlightHtml() {
               <strong style="font-family:'Oswald',sans-serif;font-size:19px;display:block;line-height:1.08;letter-spacing:0.02em;">${escapeHtml(p.name)}</strong>
               <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:2px;">${metaRow}</span>
               <span class="tile-status" style="color:${cdLeft > 0 ? "var(--status-bad)" : (rivalDays <= 10 ? "var(--status-bad)" : "var(--accent-gold)")};">
-                ${cdLeft > 0 ? `Pitch cooldown ${cdLeft}d` : (p.scouted ? `${p.trait || "Verified"} · Available` : "Unscouted · Available")}
+                ${cdLeft > 0 ? `Negotiations closed ${cdLeft}d` : (p.scouted ? `${p.trait || "Verified"} · Available` : "Unscouted · Available")}
               </span>
             </div>
             <div class="grade-plate">
@@ -8675,7 +8673,7 @@ function renderSpotlightHtml() {
             <div style="display:flex;gap:4px;">
               <button type="button" class="chip-btn ${sortBy === "grade" ? "selected" : ""}" onclick="setMarketSortBy('grade')">Grade</button>
 
-              <button type="button" class="chip-btn ${sortBy === "odds" ? "selected" : ""}" onclick="setMarketSortBy('odds')">Odds</button>
+              <button type="button" class="chip-btn ${sortBy === "available" ? "selected" : ""}" onclick="setMarketSortBy('available')">Available</button>
             </div>
           </div>
         </div>
@@ -8765,7 +8763,7 @@ function renderSpotlightHtml() {
         const signed = state.prospects.filter(p => p.signed);
         bodyHtml = `
           <div class="card" style="padding:10px 12px;">
-            <span style="font-size:12px;color:var(--text-secondary);">Match your signed clients with regional and national brands to earn immediate <strong style="color:var(--accent-gold);">${getMarketingFeePct()}%</strong> endorsement commissions (12%&ndash;15% scale).</span>
+            <span style="font-size:12px;color:var(--text-secondary);">Match your signed clients with regional and national brands to earn endorsement commissions at each athlete’s agreed rate.</span>
           </div>
           <div class="tile-list">
             ${SPONSORS.map(sp => `
@@ -8991,7 +8989,7 @@ function renderSpotlightHtml() {
           <div class="line"><span>Office Tier</span><strong>${hq.name} (Tier ${hq.tier}/3)</strong></div>
           <div class="line"><span>Roster Capacity</span><strong class="font-mono-num">${state.rosterCap} Client Slots</strong></div>
           <div class="line"><span>DPF Contract Fee Cap</span><strong class="font-mono-num" style="color:var(--accent-gold);">${getProContractFeePct()}% (Max ${hq.maxContractFee}%)</strong></div>
-          <div class="line"><span>NIL &amp; Endorsement Rate</span><strong class="font-mono-num" style="color:var(--accent-gold);">${getMarketingFeePct()}% (12%&ndash;15%)</strong></div>
+          <div class="line"><span>Default NIL &amp; Endorsement Rate</span><strong class="font-mono-num" style="color:var(--accent-gold);">${getMarketingFeePct()}% (12%&ndash;15%)</strong></div>
           <div class="line"><span>Scouting &amp; Combine Prep</span><strong class="font-mono-num">${fmtExact(scoutCost)}${hq.scoutDiscount > 0 ? ` (-${Math.round(hq.scoutDiscount * 100)}% HQ)` : ""}</strong></div>
           <div class="line"><span>Reputation</span><strong class="font-mono-num">${state.reputation}/100</strong></div>
           ${nextHq ? `
@@ -9121,149 +9119,168 @@ function renderSpotlightHtml() {
       if (e.target.id === "drawer-mask") closeDrawer();
     });
 
-    let selectedPitchAngle = "combine";
-
-    // A pitch succeeds because it fits the athlete, not simply because of their pipeline.
-    function prospectPitchFit(p, angle) {
-      const motivation = String(p.motivation || "").toLowerCase();
-      const priority = String(p.priority || "").toLowerCase();
-      const portal = String(p.portalPriority || "").toLowerCase();
-      const words = `${motivation} ${priority} ${portal}`;
-      const match = {
-        combine: /draft|combine|pro day|pro path|professional|exposure|stock/.test(words),
-        nil: /nil|money|earning|revenue|share|placement|market|financial/.test(words),
-        dev: /develop|playing|starter|snaps|role|growth|fit|long.term/.test(words)
-      };
-      const defaultAngle = (p.pipelineType === "Draft Class" || p.pipelineType === "Pro FA") ? "combine" : p.pipelineType === "Transfer Portal" ? "nil" : "dev";
-      const best = Object.keys(match).filter(key => match[key]);
-      const preferred = best.length ? best : [defaultAngle];
-      return { preferred, aligned: preferred.includes(angle), defaultAngle };
+    // Recruitment is a representation agreement, not a randomized pitch.
+    function recruitmentTerms(p) {
+      const pro = p.pipelineType === "Draft Class" || p.pipelineType === "Pro FA" || p.stage === "Draft prospect" || p.stage === "Pro";
+      const cap = pro ? getProContractFeePct() : getMarketingFeePct();
+      const step = pro ? 0.25 : 0.5;
+      const min = pro ? 0.5 : 5;
+      const max = Math.floor(cap / step) * step;
+      const words = String((p.motivation || "") + " " + (p.priority || "")).toLowerCase();
+      const money = /nil|earning|money|market|financial|endorsement/.test(words);
+      const prep = /draft|develop|combine|pro path/.test(words);
+      const competition = /strong|rival/.test(String(p.competition || "").toLowerCase());
+      const askFee = Math.max(min, Math.round((max - (pro ? (competition ? 0.5 : 0.25) : (money ? 2 : 1))) / step) * step);
+      const askCash = p.stage === "Pro" ? (competition ? 5000 : 0) : (competition ? 10000 : prep ? 5000 : 2500);
+      const priority = p.stage === "Pro" ? "I want the right professional contract, not just any offer." : p.pipelineType === "Draft Class" ? "I need to be ready for the DPF draft." : money && prep ? "I want NIL earnings without sacrificing my draft outlook." : money ? "I want better NIL opportunities." : "I need support to develop and earn my next opportunity.";
+      return {pro, cap:max, step, min, askFee, askCash, priority, competition, money, prep};
     }
-
-    function computeProspectPitchOdds(p, angle) {
-      const originBonus = state.origin === "scouting" ? 14 : 0;
-      const staffBonus = state.staff.includes("scout") ? 8 : 0;
-      const scoutBonus = p.scouted ? 10 : 0;
-      const repBonus = Math.round(state.reputation * 0.35);
-      const fit = prospectPitchFit(p, angle);
-      const angleBonus = fit.aligned ? 12 : -8;
-      return Math.min(92, Math.max(15, 34 + originBonus + staffBonus + scoutBonus + repBonus + angleBonus - (p.grade - 80) * 3));
+    function recruitmentBlock(p) {
+      if (!p || p.signed) return "Already represented by your agency.";
+      if (state.prospects.filter(x => x.signed).length >= state.rosterCap) return "Roster full — upgrade HQ.";
+      const rep = getProspectMinReputation(p);
+      if (state.reputation < rep) return "Requires " + rep + " agency reputation.";
+      const left = Number(p.pitchCooldownUntil || 0) - getCurrentDayNumber();
+      if (left > 0) return "Negotiations closed for " + left + " more days.";
+      return "";
     }
-
-    function selectPitchAngle(id, angle) {
-      if (!["combine", "nil", "dev"].includes(angle)) return;
-      selectedPitchAngle = angle;
-      const p = state.prospects.find(x => x.id === id);
-      if (!p) return;
-      const odds = computeProspectPitchOdds(p, angle);
-      document.querySelectorAll("#pitch-angle-group button").forEach(btn => {
-        btn.classList.toggle("primary", btn.dataset.angle === angle);
-      });
-      const oddsEl = document.getElementById("prospect-pitch-odds");
-      if (oddsEl) oddsEl.textContent = `${odds}%`;
-      const fitEl = document.getElementById("prospect-pitch-fit");
-      if (fitEl) fitEl.textContent = prospectPitchFit(p, angle).aligned ? "Matches athlete priorities" : "Does not match athlete priorities";
-      const pitchBtn = document.getElementById("btn-pitch-prospect");
-      if (pitchBtn) pitchBtn.setAttribute("onclick", `pitchProspect('${p.id}', ${odds})`);
+    // Lower commission and funded services can substitute for one another; preferences
+    // set the exchange rate. Reputation reduces the concession required.
+    function recruitmentValue(p, t, fee, cash) {
+      const feeValue = t.pro ? 4500 : (t.money ? 3500 : 2000);
+      const repCredit = Math.min(2000, Math.max(0, (Number(state.reputation) - 14) * 35));
+      const facilityCredit = Math.max(0, (Number(state.facilityTier) - 1) * 500);
+      return (cash - t.askCash) + ((t.askFee - fee) / t.step) * feeValue + repCredit + facilityCredit;
     }
-
+    function validRecruitmentOffer(t, fee, cash) {
+      return Number.isFinite(fee) && fee >= t.min && fee <= t.cap && Math.abs(fee / t.step - Math.round(fee / t.step)) < 1e-8 &&
+        [0,2500,5000,10000,15000,20000].includes(cash);
+    }
+    let recruitDraft = null;
     function openProspectDrawer(id) {
-    
       const raw = state.prospects.find(x => x.id === id);
       if (!raw) return;
-      const p = ensureProspectPipelineFields(raw);
-      selectedPitchAngle = prospectPitchFit(p, "combine").preferred[0];
-
-      const signedCount = state.prospects.filter(x => x.signed).length;
-      const odds = computeProspectPitchOdds(p, selectedPitchAngle);
+      if (raw.signed) { openClientDrawer(id); return; }
+      const p = ensureProspectPipelineFields(raw, state.prospects.indexOf(raw));
+      const t = recruitmentTerms(p);
+      if (!recruitDraft || recruitDraft.id !== id || !validRecruitmentOffer(t,recruitDraft.fee,recruitDraft.cash)) {
+        recruitDraft = {id, fee:t.cap, cash:0};
+      }
       const est = getEstGradeRange(p);
-      const today = getCurrentDayNumber();
-      const cdLeft = p.pitchCooldownUntil && p.pitchCooldownUntil > today ? p.pitchCooldownUntil - today : 0;
-      const rivalDays = typeof p.rivalDaysLeft === "number" ? p.rivalDaysLeft : 35;
-      const stipendCost = p.pipelineType === "College" ? (p.stipend || 500) : 0;
-      const lowCapital = stipendCost > 0 && state.capital < stipendCost;
-      const scoutCost = getScoutCost();
-      const minRep = getProspectMinReputation(p);
-      const repLocked = state.reputation < minRep;
-      const isNilOrCollege = p.pipelineType === "College" || (p.pipelineType === "Transfer Portal" && p.stage !== "Pro");
-      const activeFeePct = isNilOrCollege ? getMarketingFeePct() : getProContractFeePct();
-      const isPro = p.stage === "Pro" || p.pipelineType === "Pro FA";
-      const pitchLabel = key => isPro
-        ? (key === "combine" ? "Contract Value & Guarantees" : key === "nil" ? "Contender Role & Ring Chase" : "Endorsements & Legacy")
-        : (key === "combine" ? "DPF Prep" : key === "nil" ? "NIL & Placement" : "Long-Term Development");
-
+      const block = recruitmentBlock(p);
+      const pending = p.recruitCounter;
+      const counter = pending && validRecruitmentOffer(t, pending.fee, pending.cash) ? pending : null;
+      const safeId = /^[\w-]+$/.test(String(p.id)) ? String(p.id) : "";
+      if (!safeId) { showNotice("Invalid athlete record."); return; }
+      const feeName = t.pro ? "DPF contract commission" : "NIL / endorsement commission";
+      const cash = recruitDraft.cash;
       openDrawer(`
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="eyebrow">${isPro ? "FREE AGENT EVALUATION" : "PROSPECT EVALUATION"}</span>
+          <span class="eyebrow">REPRESENTATION AGREEMENT</span>
           <button type="button" class="btn-action sm" onclick="closeDrawer()">Close</button>
         </div>
         <div class="prospect-row">
-          ${silhouetteSvg(p.pos, 40, p.name)}
+          ${silhouetteSvg(p.pos, 44, p.name)}
           <div class="prospect-meta">
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
-              <span class="pill" style="font-size:9px;">${p.pipelineType}</span>
-              <span class="pill" style="font-size:9px;background:rgba(255,255,255,0.06);color:#D4B876;">${escapeHtml(p.motivation)}</span>
+            <strong style="font-size:20px;">${escapeHtml(p.name)}</strong>
+            <small>${escapeHtml(p.pos)} · ${escapeHtml(p.stage)} · Age ${Number(p.age)||0} · ${escapeHtml(p.team)}</small>
+            <small style="color:var(--accent-gold);">${escapeHtml(p.competition || "Available")}</small>
+          </div>
+          <div class="prospect-grade"><strong class="font-mono-num">${p.scouted ? p.grade : est.min+"–"+est.max}</strong><small>${p.scouted ? "OVR" : "EST OVR"}</small></div>
+        </div>
+        <div class="card" style="border-left:3px solid var(--accent-gold);padding:12px;">
+          <div class="eyebrow">ATHLETE'S TERMS</div>
+          <p style="font-size:14px;line-height:1.5;margin:7px 0 0;">“${t.priority} I'm looking for ${t.askFee}% commission${t.askCash ? " and "+fmtExact(t.askCash)+" in agency-funded training and preparation" : " with no upfront investment required"}.”</p>
+        </div>
+        ${block ? `<div class="card" style="color:var(--status-warn);">${escapeHtml(block)}</div>` : `
+          ${counter ? `<div class="card" style="border-color:var(--accent-gold);"><div class="eyebrow">COUNTEROFFER · FINAL ROUND</div><p style="margin:6px 0;">“I can meet you at ${counter.fee}% commission and ${fmtExact(counter.cash)} in preparation. That's my counter.”</p><button class="btn-action primary" style="width:100%;" ${state.capital < counter.cash ? "disabled" : ""} onclick="acceptRecruitmentCounter('${safeId}')">Accept counter · ${fmtExact(counter.cash)}</button></div>` : ""}
+          <div class="card" style="padding:12px;">
+            <div class="eyebrow">${counter ? "YOUR FINAL OFFER" : "YOUR OFFER"}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;"><strong style="font-size:13px;">${feeName}</strong><strong class="font-mono-num" style="font-size:22px;color:var(--accent-gold);">${recruitDraft.fee}%</strong></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="btn-action" ${recruitDraft.fee <= t.min ? "disabled" : ""} onclick="stepRecruitmentFee('${safeId}',-1)">− ${t.step}%</button>
+              <button type="button" class="btn-action" ${recruitDraft.fee >= t.cap ? "disabled" : ""} onclick="stepRecruitmentFee('${safeId}',1)">+ ${t.step}%</button>
             </div>
-            <strong>${escapeHtml(p.name)}</strong>
-            <small>${p.stage} &middot; Age ${p.age} &middot; ${escapeHtml(p.team)}</small>
-          </div>
-          <div class="prospect-grade">
-            <strong class="font-mono-num" style="${!p.scouted ? "font-size:16px;" : ""}">${p.scouted ? p.grade : `${est.min}&ndash;${est.max}`}</strong>
-            <small>${p.scouted ? (isPro ? "Veteran OVR" : `Potential ${p.potential}`) : "Est. OVR"}</small>
-          </div>
-        </div>
-        <div class="card" style="border-color:var(--line-strong);padding:11px 12px;">
-          <div class="eyebrow">RECRUITMENT DECISION</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;">
-            <div><strong style="font-size:17px;">${odds}% chance</strong><div style="font-size:11px;color:var(--text-secondary);margin-top:3px;">Recommended pitch · ${p.scouted ? "Scouted" : "Unscouted"}</div></div>
-            <div style="text-align:right;font-size:11px;color:var(--text-secondary);">Status<br><strong>Available</strong></div>
-          </div>
-          <p style="font-size:12px;color:var(--text-secondary);margin:9px 0 0;">${escapeHtml(p.priority || "Review the athlete's priorities before committing.")}</p>
-          ${p.lastRecruitmentFeedback ? `<p style="font-size:11px;color:var(--status-warn);margin:6px 0;">Last meeting: ${escapeHtml(p.lastRecruitmentFeedback)}</p>` : ""}
-          <p style="font-size:11px;color:var(--accent-gold);margin:6px 0 0;">Best approach: ${prospectPitchFit(p, selectedPitchAngle).preferred.map(pitchLabel).join(" / ")}</p>
-          ${repLocked || signedCount >= state.rosterCap || cdLeft > 0 || lowCapital ? `<p style="font-size:12px;color:var(--status-warn);margin:8px 0 0;">${repLocked ? `Requires ${minRep} reputation` : signedCount >= state.rosterCap ? "Roster full — upgrade HQ" : cdLeft > 0 ? `Pitch available in ${cdLeft} days` : `Requires ${fmtExact(stipendCost)} capital`}</p>` : ""}
-          <button id="btn-pitch-prospect" type="button" class="btn-action primary" style="width:100%;margin-top:10px;" ${repLocked || signedCount >= state.rosterCap || cdLeft > 0 || lowCapital ? "disabled" : ""} onclick="pitchProspect('${p.id}', ${odds})">${stipendCost > 0 ? `Pitch Athlete · ${fmtExact(stipendCost)} Stipend` : `Pitch Athlete · ${activeFeePct}% Fee`}</button>
-        </div>
-        ${renderScoutingOutlook(p)}
+            <strong style="display:block;font-size:13px;margin:14px 0 7px;">Agency-funded preparation</strong><small style="display:block;color:var(--text-secondary);margin-bottom:7px;">Paid only on signing. $10,000+ funds intensive training (+1 OVR if below potential).</small>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+              ${[0,2500,5000,10000,15000,20000].map(v=>`<button class="btn-action sm ${cash===v?"primary":""}" ${v>state.capital?"disabled":""} onclick="setRecruitmentCash('${safeId}',${v})">${v===0?"None":fmtExact(v)}</button>`).join("")}
+            </div>
+            <div class="line" style="margin-top:10px;"><span>Cash on signing</span><strong>${fmtExact(cash)}</strong></div>
+            <div class="line"><span>Agency balance after signing</span><strong>${fmtExact(state.capital-cash)}</strong></div>
+            <button class="btn-action primary" style="width:100%;margin-top:10px;" ${cash>state.capital?"disabled":""} onclick="submitRecruitmentOffer('${safeId}')">${counter?"Submit final offer":"Present offer"}</button>
+            <button class="btn-action" style="width:100%;margin-top:6px;" onclick="walkRecruitment('${safeId}')">Walk away</button>
+          </div>`}
         <details style="background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:8px;padding:10px 12px;">
-          <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--accent-gold);">Adjust pitch strategy &amp; view scouting details</summary>
-          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
-            <div class="eyebrow">PITCH STRATEGY</div>
-            <div id="pitch-angle-group" style="display:grid;grid-template-columns:1fr;gap:5px;">
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "combine" ? "primary" : ""}" data-angle="combine" onclick="selectPitchAngle('${p.id}', 'combine')" style="text-align:left;">${pitchLabel("combine")}</button>
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "nil" ? "primary" : ""}" data-angle="nil" onclick="selectPitchAngle('${p.id}', 'nil')" style="text-align:left;">${pitchLabel("nil")}</button>
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "dev" ? "primary" : ""}" data-angle="dev" onclick="selectPitchAngle('${p.id}', 'dev')" style="text-align:left;">${pitchLabel("dev")}</button>
-            </div>
-            <div class="line"><span>Current Pitch Odds</span><strong id="prospect-pitch-odds">${odds}%</strong></div>
-            <small id="prospect-pitch-fit" style="color:var(--accent-gold);">${prospectPitchFit(p, selectedPitchAngle).aligned ? "Matches athlete priorities" : "Does not match athlete priorities"}</small>
-            <div class="line"><span>Production</span><strong>${p.scouted ? p.stats : "Private workout required"}</strong></div>
-            <div class="line"><span>Scouting Trait</span><strong>${p.scouted ? (p.trait || "Clutch Performer") : "Hidden until scouted"}</strong></div>
-            <div class="line"><span>${isPro ? "Contract Status" : "Draft / Class"}</span><strong>${isPro ? `${escapeHtml(p.team || "Unrestricted FA")} · Age ${p.age}` : (p.pipelineType === "Draft Class" ? `Proj ${p.projRound} · ${p.combineStatus}` : (p.pipelineType === "Transfer Portal" ? `${p.eligibility} · ${p.portalPriority}` : `${p.classYear} · ${p.upsideCeiling} Upside`))}</strong></div>
-            <div class="line"><span>Fee</span><strong>${activeFeePct}%</strong></div>
-          </div>
+          <summary style="font-weight:700;color:var(--accent-gold);cursor:pointer;">Scouting report · ${p.scouted ? "Verified" : "Preliminary"}</summary>
+          ${renderScoutingOutlook(p)}
+          ${p.scouted ? `<div class="line"><span>Production</span><strong>${escapeHtml(p.stats || "Unavailable")}</strong></div><div class="line"><span>Trait</span><strong>${escapeHtml(p.trait || "Unknown")}</strong></div>` : `<button class="btn-action" style="width:100%;margin-top:8px;" ${state.capital<getScoutCost()?"disabled":""} onclick="scoutProspect('${safeId}')">Verify scouting · ${fmtExact(getScoutCost())}</button>`}
         </details>
-        ${!p.scouted ? `
-          <button type="button" class="btn-action" style="width:100%;" ${state.capital < scoutCost ? "disabled" : ""} onclick="scoutProspect('${p.id}')">
-            Run Private Film &amp; Combine Eval (${fmtExact(scoutCost)} · +10% Pitch)
-          </button>
-        ` : ""}
-        ${(p.pipelineType === "Draft Class" || p.stage === "Draft prospect") && p.combineStatus !== "Pro Day Verified" && p.combineStatus !== "Minor Tweaked Pull" ? `
-          <button type="button" class="btn-action" style="width:100%;" ${state.capital < Math.round(scoutCost * 1.5) ? "disabled" : ""} onclick="runProDayCombine('${p.id}')">
-            Run Pro Day &amp; Combine Prep (${fmtExact(Math.round(scoutCost * 1.5))})
-          </button>
-        ` : ""}
-        ${(!p.signed && p.pipelineType === "Transfer Portal") ? `
-          <button type="button" class="btn-action" style="width:100%;" onclick="openTransferPitchDrawer('${p.id}')">
-            Pitch NCAA Transfer Portal Destination
-          </button>
-        ` : ""}
       `);
+    }
+    function stepRecruitmentFee(id, direction) {
+      if (!recruitDraft || recruitDraft.id !== id || ![-1,1].includes(direction)) return;
+      const p = state.prospects.find(x=>x.id===id); if (!p || recruitmentBlock(p)) return;
+      const t = recruitmentTerms(ensureProspectPipelineFields(p,state.prospects.indexOf(p)));
+      recruitDraft.fee = Math.max(t.min, Math.min(t.cap, +(recruitDraft.fee+direction*t.step).toFixed(2)));
+      openProspectDrawer(id);
+    }
+    function setRecruitmentCash(id,cash) {
+      if (!recruitDraft || recruitDraft.id!==id || ![0,2500,5000,10000,15000,20000].includes(cash) || cash>state.capital) return;
+      recruitDraft.cash=cash; openProspectDrawer(id);
+    }
+    function finishRecruitment(p,t,fee,cash) {
+      if (recruitmentBlock(p) || !validRecruitmentOffer(t,fee,cash) || cash>state.capital) return;
+      p.signed=true; p.agentFee=fee; p.trust=Math.min(90, 76 + Math.floor(cash/2500));
+      delete p.negotiatedProFee; delete p.negotiatedMarketingFee;
+      if (t.pro) p.negotiatedProFee=fee; else p.negotiatedMarketingFee=fee;
+      p.recruitmentInvestment=cash; p.pitchCooldownUntil=0; delete p.recruitCounter;
+      if (cash) {
+        state.capital-=cash;
+        state.transactions.unshift({date:getDateString(),label:"Funded athlete preparation: "+p.name,amount:-cash});
+        if (cash>=10000 && Number(p.grade)<Number(p.potential)) p.grade=Math.min(99,Number(p.grade)+1);
+      }
+      adjustAgencyReputation(4);
+      state.inbox.unshift({id:"msg-sign-"+p.id+"-"+getCurrentDayNumber(),unread:true,from:p.name,date:getDateString(),title:p.name+" signed representation agreement",body:fee+"% "+(t.pro?"DPF contract":"NIL and endorsement")+" commission. "+fmtExact(cash)+" in preparation funded on signing."});
+      recruitDraft=null; closeDrawer(); saveState(); renderAll(); showNotice(p.name+" joined "+state.agencyName+" at "+fee+"% commission.");
+    }
+    function endRecruitment(p, message) {
+      delete p.recruitCounter; p.pitchCooldownUntil=getCurrentDayNumber()+7; recruitDraft=null;
+      closeDrawer(); saveState(); renderAll(); showNotice(message);
+    }
+    function submitRecruitmentOffer(id) {
+      const p=state.prospects.find(x=>x.id===id);
+      if (!p || recruitmentBlock(p) || !recruitDraft || recruitDraft.id!==id) return;
+      const t=recruitmentTerms(ensureProspectPipelineFields(p,state.prospects.indexOf(p)));
+      const {fee,cash}=recruitDraft;
+      if (!validRecruitmentOffer(t,fee,cash) || cash>state.capital) { showNotice("Offer exceeds your available budget."); return; }
+      const value=recruitmentValue(p,t,fee,cash);
+      if (value>=0) { finishRecruitment(p,t,fee,cash); return; }
+      if ((p.recruitCounter && validRecruitmentOffer(t,p.recruitCounter.fee,p.recruitCounter.cash)) || value < -30000) { endRecruitment(p,p.name+" declined your terms. No money spent."); return; }
+      // Choose the closest acceptable counter, preserving the player's commission if possible.
+      const options=[];
+      for(let f=t.min;f<=t.cap;f=+(f+t.step).toFixed(2)) for(const c of [0,2500,5000,10000,15000,20000]) {
+        if (recruitmentValue(p,t,f,c)>=0 && f<=fee && c>=cash) options.push({fee:f,cash:c, distance:(fee-f)/t.step*3000+(c-cash)});
+      }
+      options.sort((a,b)=>a.distance-b.distance || b.fee-a.fee);
+      const chosen=options[0] || {fee:t.askFee,cash:t.askCash};
+      p.recruitCounter={fee:chosen.fee,cash:chosen.cash}; saveState(); openProspectDrawer(id);
+    }
+    function acceptRecruitmentCounter(id) {
+      const p=state.prospects.find(x=>x.id===id); if (!p || recruitmentBlock(p) || !p.recruitCounter) return;
+      const t=recruitmentTerms(ensureProspectPipelineFields(p,state.prospects.indexOf(p)));
+      const {fee,cash}=p.recruitCounter;
+      if (recruitmentValue(p,t,fee,cash)<0) { showNotice("Terms changed; present a revised offer."); return; }
+      finishRecruitment(p,t,fee,cash);
+    }
+    function walkRecruitment(id) {
+      const p=state.prospects.find(x=>x.id===id); if (!p || recruitmentBlock(p)) return;
+      endRecruitment(p,"You walked away from "+p.name+". No money spent.");
     }
 
     function scoutProspect(id) {
       const p = state.prospects.find(x => x.id === id);
       const scoutCost = getScoutCost();
-      if (!p || state.capital < scoutCost) return;
+      if (!p || p.scouted || state.capital < scoutCost) return;
       state.capital -= scoutCost;
       p.scouted = true;
       p.combineStatus = "Combine Verified";
@@ -9274,7 +9291,7 @@ function renderSpotlightHtml() {
       saveState();
       renderAll();
       openProspectDrawer(id);
-      showNotice(`Verified ${p.name}: ${p.grade} OVR / ${p.potential} POT · Trait: ${p.trait} (+10% pitch bonus).`);
+      showNotice(`Verified ${p.name}: ${p.grade} OVR / ${p.potential} POT · Trait: ${p.trait}.`);
     }
 
     function runProDayCombine(id) {
@@ -9329,9 +9346,9 @@ function renderSpotlightHtml() {
 
     function openTransferPitchDrawer(id) {
       const raw = state.prospects.find(x => x.id === id);
-      if (!raw) return;
+      if (!raw || !raw.signed || raw.pipelineType !== "Transfer Portal" || raw.stage === "Pro") return;
       const p = ensureProspectPipelineFields(raw);
-      const feePct = getMarketingFeePct();
+      const feePct = getMarketingFeePct(p);
       const today = getCurrentDayNumber();
       const cdLeft = p.pitchCooldownUntil && p.pitchCooldownUntil > today ? p.pitchCooldownUntil - today : 0;
 
@@ -9361,8 +9378,7 @@ function renderSpotlightHtml() {
               (p.portalPriority === "Starting Snaps" && col.dev >= 90);
             const odds = Math.min(94, Math.max(25,
               52 + (priMatch ? 12 : 0) + Math.round(state.reputation * 0.3) +
-              (state.origin === "scouting" ? 10 : 0) + (state.origin === "marketing" ? 8 : 0) +
-              (p.scouted ? 8 : 0)
+              (state.origin === "marketing" ? 8 : 0)
             ));
 
             return `
@@ -9372,8 +9388,8 @@ function renderSpotlightHtml() {
                   <strong style="display:block;font-size:14.5px;margin-top:3px;">${escapeHtml(col.name)}</strong>
                   <small style="display:block;color:var(--text-secondary);">Est. Package: ${fmtMoney(estNil)} &middot; Fee: <span style="color:var(--status-good);">+${fmtExact(estFee)}</span></small>
                 </div>
-                <button type="button" class="btn-action sm primary" ${cdLeft > 0 ? "disabled" : ""} onclick="submitTransferPortalPitch('${p.id}', '${col.id}', ${estNil}, ${estFee}, ${odds})">
-                  ${cdLeft > 0 ? `${cdLeft}d CD` : `Pitch (${odds}%)`}
+                <button type="button" class="btn-action sm primary" ${cdLeft > 0 || p.nilSignedYear === state.year ? "disabled" : ""} onclick="submitTransferPortalPitch('${p.id}', '${col.id}', ${estNil}, ${estFee}, ${odds})">
+                  ${p.nilSignedYear === state.year ? "NIL signed" : cdLeft > 0 ? `${cdLeft}d CD` : "Propose transfer"}
                 </button>
               </div>
             `;
@@ -9385,7 +9401,11 @@ function renderSpotlightHtml() {
     function submitTransferPortalPitch(prospectId, collegeId, estNil, fee, odds) {
       const p = state.prospects.find(x => x.id === prospectId);
       const col = COLLEGES.find(x => x.id === collegeId);
-      if (!p || !col) return;
+      if (!p || !p.signed || !col || p.pipelineType !== "Transfer Portal" || p.stage === "Pro" || p.nilSignedYear === state.year) return;
+      estNil = Math.round(col.nilPool * 18000 * (p.grade / 85) / 5000) * 5000;
+      fee = Math.round(estNil * getMarketingFeePct(p) / 100);
+      const priMatch = (p.portalPriority === "NIL / Rev-Share" && col.nilPool >= 15.5) || (p.portalPriority === "Contender Exposure" && col.prestige >= 92) || (p.portalPriority === "Starting Snaps" && col.dev >= 90);
+      odds = Math.min(94, Math.max(25,52+(priMatch?12:0)+Math.round(state.reputation*0.3)+(state.origin==="marketing"?8:0)));
 
       const today = getCurrentDayNumber();
       if (p.pitchCooldownUntil && p.pitchCooldownUntil > today) {
@@ -9403,9 +9423,8 @@ function renderSpotlightHtml() {
         p.nilSignedYear = state.year;
         p.pitchCooldownUntil = 0;
 
-        if (signedCount < state.rosterCap) {
-          p.signed = true;
-          p.agentFee = getMarketingFeePct();
+        if (p.signed) {
+          p.agentFee = getMarketingFeePct(p);
           p.trust = Math.min(100, Math.max(76, p.trust + 10));
           state.capital += fee;
           adjustAgencyReputation(4);
@@ -9428,7 +9447,7 @@ function renderSpotlightHtml() {
           closeDrawer();
           saveState();
           renderAll();
-          showNotice(`${p.name} transferred to ${col.name} and signed with ${state.agencyName} (+${fmtExact(fee)})!`);
+          showNotice(`${p.name} transferred to ${col.name} (+${fmtExact(fee)} agency fee)!`);
         } else {
           closeDrawer();
           saveState();
@@ -9444,7 +9463,6 @@ function renderSpotlightHtml() {
       }
     }
 
-    
     // Unified athlete hub: one location for football outlook, client intelligence, and history.
     function openAthleteHub(id, tab = 'career') {
       const c = state.prospects.find(x => String(x.id) === String(id) && x.signed);
@@ -9463,7 +9481,7 @@ function renderSpotlightHtml() {
       if (tab === 'career') {
         body = `${rookiePanel}<div class="card"><div class="eyebrow">FOOTBALL OUTLOOK</div><div class="line"><span>Overall / potential</span><strong>${Math.round(Number(c.grade)||0)} / ${Math.round(Number(c.potential)||0)}</strong></div><div class="line"><span>Career stage</span><strong>${escapeHtml(c.stage||'College')}</strong></div><div class="line"><span>Draft outlook</span><strong>${projection}</strong></div><div class="line"><span>Latest game</span><strong>${latest?escapeHtml(String(latest.grade||'Recorded')):'No game yet'}</strong></div>${latest?`<p style="font-size:12px;margin:8px 0">${escapeHtml(String(latest.stats||'Performance recorded'))}</p>`:'<p style="font-size:12px;color:var(--text-secondary)">Football results appear after simulated games.</p>'}</div>${isFeatured?`<div class="card"><div class="eyebrow">RISING STAR JOURNEY</div><p style="font-size:12px">${escapeHtml(timing.title||'Career progression')}</p><button class="btn-action primary sm" onclick='openCareerSpotlight(${safeId})'>${timing.wait?'Review next milestone':'Make career decision'}</button></div>`:`<div class="card"><p style="font-size:12px">Not currently featured in Rising Stars. Football results still count.</p><button class="btn-action sm" onclick="openRisingStarPicker()">Manage Rising Stars</button></div>`}<button class="btn-action sm" onclick='openWeeklyLogDrawer(${safeId})'>Full game log (${(c.gameLog||[]).length})</button>`;
       } else if (tab === 'dossier') {
-        body = `<div class="card"><div class="eyebrow">CLIENT DETAILS</div><div class="line"><span>Team</span><strong>${escapeHtml(c.team||'Unassigned')}</strong></div><div class="line"><span>Trust</span><strong>${Math.round(Number(c.trust)||0)}%</strong></div><div class="line"><span>Salary / NIL</span><strong>${c.salary>0?fmtExact(c.salary)+'/yr':'Unsigned'}</strong></div><div class="line"><span>Agent fee</span><strong>${Number(c.agentFee)||0}%</strong></div></div>${renderClientIdentity(c)}<button class="btn-action sm" onclick='openClientDrawer(${safeId})'>Contracts and client actions</button>`;
+        body = `<div class="card"><div class="eyebrow">CLIENT DETAILS</div><div class="line"><span>Team</span><strong>${escapeHtml(c.team||'Unassigned')}</strong></div><div class="line"><span>Trust</span><strong>${Math.round(Number(c.trust)||0)}%</strong></div><div class="line"><span>Salary / NIL</span><strong>${c.salary>0?fmtExact(c.salary)+'/yr':'Unsigned'}</strong></div><div class="line"><span>Agent fee</span><strong>${getProContractFeePct(c)}% DPF / ${getMarketingFeePct(c)}% NIL</strong></div></div>${renderClientIdentity(c)}<button class="btn-action sm" onclick='openClientDrawer(${safeId})'>Contracts and client actions</button>`;
       } else {
         const entries = ['prep','strategy','setback'].map(k=>`<div class="line"><span>${k==='prep'?'Preparation':k==='strategy'?'Career direction':'Setback response'}</span><strong>${escapeHtml(story[k]?.label||'Not yet decided')}</strong></div>`).join('');
         const games = (c.gameLog||[]).slice(0,5).map(g=>`<div class="line"><span>Year ${escapeHtml(String(g.year||'?'))} · Week ${escapeHtml(String(g.week||'?'))}</span><strong>${escapeHtml(String(g.grade||'Played'))}</strong></div>`).join('');
@@ -9473,82 +9491,6 @@ function renderSpotlightHtml() {
         body = `${professionalHistory ? `<div class="card"><div class="eyebrow">PRO CAREER TIMELINE</div>${professionalHistory}</div>` : ''}${rookieHistory ? `<div class="card"><div class="eyebrow">PROFESSIONAL MILESTONES</div>${rookieHistory}</div>` : ''}<div class="card"><div class="eyebrow">CAREER JOURNAL</div>${entries}</div><div class="card"><div class="eyebrow">RECENT GAMES</div>${games||'<p style="font-size:12px">No games recorded yet.</p>'}</div><div class="card"><div class="eyebrow">RELATIONSHIP HISTORY</div>${relations||'<p style="font-size:12px">No conversations recorded yet.</p>'}</div>`;
       }
       openDrawer(`<div class="eyebrow">ATHLETE PROFILE</div><h2>${escapeHtml(c.name)}</h2><p style="font-size:12px;color:var(--text-secondary)">${escapeHtml(c.pos||'Athlete')} · ${escapeHtml(c.stage||'College')}</p>${nav}${body}<button class="btn-action sm" style="margin-top:12px" onclick="closeDrawer()">Close profile</button>`);
-    }
-function pitchProspect(id, odds) {
-      const p = state.prospects.find(x => x.id === id);
-      if (!p || p.signed) return;
-      // Never trust a stale odds value from the button.
-      odds = computeProspectPitchOdds(p, selectedPitchAngle);
-      if (state.prospects.filter(x => x.signed).length >= state.rosterCap) {
-        showNotice("Roster full — upgrade HQ before signing another client.");
-        return;
-      }
-      const minRep = getProspectMinReputation(p);
-      if (state.reputation < minRep) {
-        showNotice(`${p.name} requires ${minRep} Agency Reputation (current: ${state.reputation}).`);
-        return;
-      }
-      const today = getCurrentDayNumber();
-      if (p.pitchCooldownUntil && p.pitchCooldownUntil > today) {
-        showNotice(`${p.name} is in a ${p.pitchCooldownUntil - today}-day pitch cooldown.`);
-        return;
-      }
-      if ((p.pitchAttempts || 0) >= 3) {
-        showNotice(`${p.name} has already turned you down 3 times and isn't taking further meetings.`);
-        return;
-      }
-      const stipendCost = p.pipelineType === "College" ? (p.stipend || 500) : 0;
-      if (stipendCost > 0 && state.capital < stipendCost) {
-        showNotice(`Insufficient capital (${fmtExact(stipendCost)} stipend required for College prospects).`);
-        return;
-      }
-
-      p.pitchAttempts = (p.pitchAttempts || 0) + 1;
-      const roll = Math.random() * 100;
-      if (roll <= odds) {
-        if (stipendCost > 0) {
-          state.capital -= stipendCost;
-          state.transactions.unshift({
-            date: getDateString(),
-            label: `College recruiting stipend: ${p.name}`,
-            amount: -stipendCost
-          });
-        }
-        p.signed = true;
-        p.agentFee = p.askFee;
-        p.trust = 78;
-        p.pitchCooldownUntil = 0;
-        p.recruitmentPitch = selectedPitchAngle;
-        p.recruitmentFit = prospectPitchFit(p, selectedPitchAngle).aligned;
-        adjustAgencyReputation(4);
-        state.inbox.unshift({
-          id: `msg-sign-${p.id}`,
-          unread: true,
-          from: p.name,
-          date: getDateString(),
-          title: `${p.name} Signed Representation Agreement`,
-          body: `Standard Player Agent Contract executed at ${p.agentFee}% commission${stipendCost > 0 ? ` (${fmtExact(stipendCost)} upfront stipend)` : ""}. Open Clients to manage endorsements and contract negotiations.`
-        });
-        closeDrawer();
-        saveState();
-        renderAll();
-        showNotice(`${p.name} officially joined ${state.agencyName}!`);
-      } else {
-        p.pitchCooldownUntil = today + 14;
-        p.lastRecruitmentFeedback = prospectPitchFit(p, selectedPitchAngle).aligned
-          ? "The athlete was interested but not ready to commit."
-          : "Your pitch did not match what the athlete wanted.";
-        state.reputation = Math.max(1, state.reputation - 1);
-        closeDrawer();
-        saveState();
-        renderAll();
-        const triesLeft = 3 - p.pitchAttempts;
-        showNotice(
-          triesLeft > 0
-            ? `${p.name} declined. ${p.lastRecruitmentFeedback} Revisit in 14 days (${triesLeft} attempt${triesLeft === 1 ? "" : "s"} left).`
-            : `${p.name} declined and closed talks after 3 failed pitches.`
-        );
-      }
     }
 
     function openClientDrawer(id) {
@@ -9577,7 +9519,7 @@ function pitchProspect(id, odds) {
           <div class="line"><span>Annual Salary / NIL</span><strong class="font-mono-num">${c.salary > 0 ? fmtExact(c.salary) + "/yr" : "Unsigned"}</strong></div>
           <div class="line"><span>Guaranteed Total</span><strong class="font-mono-num">${fmtExact(c.guaranteed)}</strong></div>
           <div class="line"><span>Contract Length</span><strong>${c.contractYears} yr(s)</strong></div>
-          <div class="line"><span>Agent Fee</span><strong class="font-mono-num">${c.agentFee || 2.5}%</strong></div>
+          <div class="line"><span>Agent Fee</span><strong class="font-mono-num">${getProContractFeePct(c)}% DPF / ${getMarketingFeePct(c)}% NIL</strong></div>
           <div class="line"><span>Scouting Trait</span><strong>${c.trait || "Clutch Performer"}</strong></div>
           <div class="line"><span>Client Trust</span><strong class="font-mono-num" style="color:${c.trust < 35 ? "var(--status-bad)" : "var(--accent-gold)"};">${c.trust}%</strong></div>
           <div class="line"><span>Active Brands</span><strong>${c.sponsors.length ? c.sponsors.join(", ") : "None"}</strong></div>
@@ -9585,11 +9527,12 @@ function pitchProspect(id, odds) {
         <button type="button" class="btn-action primary" style="width:100%;margin:8px 0" onclick="openAthleteHub('${c.id}')">Open Career · Dossier · History</button>
         ${renderClientIdentity(c)}
         <div style="display:flex;flex-direction:column;gap:8px;">
+          ${c.pipelineType === "Transfer Portal" && c.stage !== "Pro" ? `<button class="btn-action" onclick="openTransferPitchDrawer('${c.id}')">Explore transfer destinations</button>` : ""}
           ${c.stage !== "Draft prospect" ? `
             <button type="button" class="btn-action primary" onclick="openNegotiationDrawer('${c.id}')">Open Contract / NIL Desk</button>
             ${(c.stage === "Pro" && c.team && c.team !== "Unrestricted FA" && (c.contractYears || 0) <= 1) ? `
               <button type="button" class="btn-action" ${!canExtendClientContract(c) ? "disabled" : ""} onclick="extendClientContract('${c.id}')">
-                ${!canExtendClientContract(c) ? "Extension unavailable" : `Negotiate Expiring Contract (+${getProContractFeePct()}% Fee)`}
+                ${!canExtendClientContract(c) ? "Extension unavailable" : `Negotiate Expiring Contract (+${getProContractFeePct(c)}% Fee)`}
               </button>
             ` : ""}
           ` : `
@@ -9613,7 +9556,7 @@ function pitchProspect(id, odds) {
                 return cdUntil <= todaySp;
               });
             if (!bestSp) return "";
-            const netComm = Math.round(bestSp.payout * (getMarketingFeePct() / 100));
+            const netComm = Math.round(bestSp.payout * (getMarketingFeePct(c) / 100));
             const spOdds = Math.min(95, Math.max(25,
               55 + (c.grade - bestSp.minGrade) * 3 + Math.round(state.reputation * 0.25) +
               (state.origin === "marketing" ? 12 : 0) + (state.staff.includes("marketing") ? 10 : 0)
@@ -9630,7 +9573,7 @@ function pitchProspect(id, odds) {
             return hCd > 0 ? `
               <button type="button" class="btn-action" disabled>Holdout Cooldown (${hCd}d left)</button>
             ` : `
-              <button type="button" class="btn-action" onclick="triggerClientHoldout('${c.id}', 'restructure')">Stage Holdout for Pay Bump (${getProContractFeePct()}% Fee)</button>
+              <button type="button" class="btn-action" onclick="triggerClientHoldout('${c.id}', 'restructure')">Stage Holdout for Pay Bump (${getProContractFeePct(c)}% Fee)</button>
               <button type="button" class="btn-action sm" onclick="triggerClientHoldout('${c.id}', 'cool_down')">Calm Holdout Tension (+5% Trust &middot; -1 Rep)</button>
             `;
           })() : ""}
@@ -9666,7 +9609,7 @@ function pitchProspect(id, odds) {
         return;
       }
 
-      const feePct = getProContractFeePct();
+      const feePct = getProContractFeePct(c);
       const odds = Math.min(88, Math.max(25, 48 + Math.round(state.reputation * 0.3) + (state.origin === "law" ? 12 : 0) + (state.staff.includes("contracts") ? 10 : 0) - Math.max(0, 50 - c.trust)));
 
       if (Math.random() * 100 <= odds) {
@@ -9734,7 +9677,7 @@ function pitchProspect(id, odds) {
       const bumpMult = c.grade >= 88 ? 1.18 : 1.12;
       const newSalary = Math.round(((c.salary || 4500000) * bumpMult) / 100000) * 100000;
       const newGuaranteed = Math.round(newSalary * newYears * 0.65);
-      const feePct = getProContractFeePct();
+      const feePct = getProContractFeePct(c);
       const totalFee = Math.round(newSalary * (feePct / 100));
       const split = splitProContractCommission(c, totalFee);
 
@@ -10184,7 +10127,7 @@ function pitchProspect(id, odds) {
       }
       const odds = atWalkAway ? 0 : Math.min(96, Math.max(12, Math.round(rawOdds + planOddsDelta)));
 
-      const feePct = isPro ? getProContractFeePct() : getMarketingFeePct();
+      const feePct = isPro ? getProContractFeePct(c) : getMarketingFeePct(c);
       const feeRate = feePct / 100;
       const year1Fee = Math.round((negDraft.aav + Math.round(incentiveVal * 0.25)) * feeRate);
       const upfrontFee = isPro ? Math.round(year1Fee * 0.40) : year1Fee;
@@ -10608,8 +10551,6 @@ function pitchProspect(id, odds) {
       const sp = SPONSORS.find(x => x.id === sponsorId);
       const signed = state.prospects.filter(p => p.signed);
       if (!sp || !signed.length) return;
-      const feePct = getMarketingFeePct();
-      const netCommission = Math.round(sp.payout * (feePct / 100));
       const today = getCurrentDayNumber();
 
       openDrawer(`
@@ -10619,10 +10560,11 @@ function pitchProspect(id, odds) {
         </div>
         <h2 style="margin:0;font-family:'Oswald',sans-serif;">${sp.name} (${fmtExact(sp.payout)})</h2>
         <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">
-          Category: <strong>${sp.exclusivity}</strong> (Exclusive) &middot; Min <strong>${sp.minGrade} OVR</strong> &middot; Fee (${feePct}%): <strong style="color:var(--status-good);">+${fmtExact(netCommission)}</strong>
+          Category: <strong>${sp.exclusivity}</strong> (Exclusive) &middot; Min <strong>${sp.minGrade} OVR</strong>
         </p>
         <div class="tile-list">
           ${signed.map(c => {
+            const netCommission = Math.round(sp.payout * getMarketingFeePct(c) / 100);
             const already = c.sponsors.includes(sp.name);
             const conflictSp = c.sponsors
               .map(name => SPONSORS.find(s => s.name === name))
@@ -10645,7 +10587,7 @@ function pitchProspect(id, odds) {
               <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div style="min-width:0;">
                   <strong>${c.name} (${c.pos})</strong>
-                  <small style="display:block;color:${conflictSp || cdLeft > 0 ? "var(--status-bad)" : "var(--text-secondary)"};">${statusText}</small>
+                  <small style="display:block;color:${conflictSp || cdLeft > 0 ? "var(--status-bad)" : "var(--text-secondary)"};">${statusText} · Fee ${getMarketingFeePct(c)}% (+${fmtExact(netCommission)})</small>
                 </div>
                 <button type="button" class="btn-action sm primary" ${!eligible ? "disabled" : ""} onclick="executeSponsorDeal('${c.id}', '${sp.id}', ${netCommission}, ${pitchOdds})">
                   ${btnLabel}
@@ -10660,7 +10602,8 @@ function pitchProspect(id, odds) {
     function executeSponsorDeal(clientId, sponsorId, commission, pitchOdds) {
       const c = state.prospects.find(x => x.id === clientId);
       const sp = SPONSORS.find(x => x.id === sponsorId);
-      if (!c || !sp) return;
+      if (!c || !c.signed || !sp) return;
+      commission = Math.round(sp.payout * getMarketingFeePct(c) / 100);
       const today = getCurrentDayNumber();
       c.sponsorCooldowns = c.sponsorCooldowns || {};
       if (c.sponsorCooldowns[sp.id] && c.sponsorCooldowns[sp.id] > today) {
@@ -10713,6 +10656,7 @@ function pitchProspect(id, odds) {
       const c = state.prospects.find(x => x.id === id);
       if (!c) return;
       c.signed = false;
+      delete c.recruitCounter;
       closeDrawer();
       saveState();
       renderAll();
