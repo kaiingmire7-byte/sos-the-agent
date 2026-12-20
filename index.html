@@ -2315,6 +2315,34 @@
     .legacy-entry:last-child{border-bottom:0}
 
 
+    /* Full-screen career launch: a single setup screen, no floating form. */
+    .career-launch{width:100%;max-width:440px;min-height:100dvh;display:flex;flex-direction:column;align-self:flex-start;background:var(--bg-canvas);color:var(--text-primary)}
+    .career-launch-hero{position:relative;min-height:152px;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px 16px;color:#F4F6F8;background:linear-gradient(180deg,rgba(7,9,13,.50),rgba(7,9,13,.76) 70%,#0A0C10 100%),url('./home-bg.jpg') center 48%/cover no-repeat;border-bottom:1px solid var(--line-strong)}
+    .career-launch-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .career-launch-top img{height:30px;width:72px;object-fit:contain}
+    .career-launch-back{background:rgba(8,10,14,.74);border:1px solid rgba(255,255,255,.24);border-radius:5px;padding:9px 12px;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer;min-height:38px}
+    .career-launch-hero h1{font:700 clamp(28px,8vw,38px)/1.04 Oswald,sans-serif;letter-spacing:.02em;text-transform:uppercase;margin:12px 0 5px}
+    .career-launch-hero p{font:600 11px/1.4 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#E2C789;margin:0;text-transform:uppercase}
+    .career-launch-body{display:flex;flex-direction:column;gap:18px;padding:16px 16px 18px;flex:1}
+    .career-launch-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    .career-launch-fields label{display:block;font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:6px}
+    .career-launch-fields input,.career-launch-fields select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:6px;color:var(--text-primary);font:500 14px Inter,sans-serif;padding:9px 10px}
+    .career-launch-fields input:focus,.career-launch-fields select:focus{outline:2px solid var(--accent-primary);outline-offset:1px}
+    .career-paths h2{font:600 21px/1.15 Oswald,sans-serif;margin:0 0 4px}
+    .career-paths>p{color:var(--text-secondary);font-size:12px;line-height:1.4;margin:0 0 10px}
+    .career-launch .origin-grid{gap:8px}
+    .career-launch .origin-btn{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:11px 12px;background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:6px;box-shadow:none}
+    .career-launch .origin-btn.selected{border-color:var(--accent-primary);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent-primary)}
+    .career-path-title{font:600 17px/1.18 Oswald,sans-serif;color:var(--text-primary);display:block}
+    .career-path-role{display:block;color:var(--text-secondary);font-size:11px;margin-top:2px;line-height:1.25}
+    .career-path-funds{text-align:right;font:600 12px/1.25 'IBM Plex Mono',monospace;color:var(--accent-gold);white-space:nowrap}
+    .career-path-funds small{display:block;color:var(--text-secondary);font:500 9px/1.3 Inter,sans-serif}
+    .career-path-details{grid-column:1/-1;display:block;font-size:12px;line-height:1.4;color:var(--text-secondary)}
+    .career-path-details b{color:var(--text-primary);font-weight:600}
+    .career-launch-footer{margin-top:auto;padding-top:4px}
+    .career-launch-footer .btn-action{width:100%;min-height:50px;font:700 16px Inter,sans-serif;border-radius:6px}
+    @media(max-width:340px){.career-launch-fields{grid-template-columns:1fr}.career-launch-body{padding:12px}.career-launch .origin-btn{padding:10px}}
+
     /* Founding DPF guide — existing Agent palette, local approved artwork. */
     /* The guide is a full-height screen with its own scroll area, not a scrolling header. */
     .drawer-sheet.dpf-guide-open{box-sizing:border-box;height:100dvh;max-height:100dvh;border-radius:0;overflow:hidden;padding:12px 15px max(12px,env(safe-area-inset-bottom));gap:8px}
@@ -2424,56 +2452,62 @@
         </div>
       </div>
 
-      <!-- New Career Setup Card -->
-      <div id="new-career-panel" class="launch-card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div class="eyebrow">NEW PRACTICE CHARTER</div>
-            <div class="font-display" style="font-size:22px;font-weight:700;line-height:1;">FOUND YOUR AGENCY</div>
-          </div>
-          <button type="button" class="btn-action sm" onclick="showTitleHome()">Back</button>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px;">
-          <div>
-            <label class="eyebrow" for="input-agency-name">AGENCY NAME</label>
-            <input id="input-agency-name" type="text" maxlength="22" value="OP SPORTS">
+      <!-- New career: full-screen, one-page setup. -->
+      <section id="new-career-panel" class="career-launch hidden" aria-labelledby="career-launch-title">
+        <div class="career-launch-hero">
+          <div class="career-launch-top">
+            <button type="button" class="career-launch-back" onclick="showTitleHome()">‹ Back</button>
+            <img src="./dpf-art/dpf.webp" alt="Dominion Professional Football">
           </div>
           <div>
-            <label class="eyebrow" for="input-hq-city">HEADQUARTERS</label>
-            <select id="input-hq-city">
-              <option value="Dallas, TX">Dallas, TX</option>
-              <option value="New York, NY">New York, NY</option>
-              <option value="Los Angeles, CA">Los Angeles, CA</option>
-              <option value="Chicago, IL">Chicago, IL</option>
-              <option value="Miami, FL">Miami, FL</option>
-              <option value="Atlanta, GA">Atlanta, GA</option>
-            </select>
+            <h1 id="career-launch-title">Start Your Career</h1>
+            <p>New Frontier · Year One</p>
           </div>
         </div>
-
-        <div>
-          <div class="eyebrow" style="margin-bottom:5px;">FOUNDER BACKGROUND</div>
-          <div class="origin-grid" id="origin-choices">
-            <button type="button" class="origin-btn selected" data-origin="scouting">
-              <strong style="font-size:13px;display:block;">Former Regional Scout</strong>
-              <span style="font-size:11px;color:#9AA3B5;">+14% recruiting pitch edge · $50,000 seed capital</span>
-            </button>
-            <button type="button" class="origin-btn" data-origin="law">
-              <strong style="font-size:13px;display:block;">Sports Contract Attorney</strong>
-              <span style="font-size:11px;color:#9AA3B5;">+16% team negotiation leverage · $55,000 seed capital</span>
-            </button>
-            <button type="button" class="origin-btn" data-origin="marketing">
-              <strong style="font-size:13px;display:block;">Brand &amp; NIL Executive</strong>
-              <span style="font-size:11px;color:#9AA3B5;">+20% endorsement payouts · $48,000 seed capital</span>
-            </button>
+        <div class="career-launch-body">
+          <div class="career-launch-fields">
+            <div>
+              <label for="input-agency-name">Agency name</label>
+              <input id="input-agency-name" type="text" maxlength="22" value="OP SPORTS" autocomplete="off">
+            </div>
+            <div>
+              <label for="input-hq-city">Headquarters</label>
+              <select id="input-hq-city">
+                <option value="Dallas, TX">Dallas, TX</option>
+                <option value="New York, NY">New York, NY</option>
+                <option value="Los Angeles, CA">Los Angeles, CA</option>
+                <option value="Chicago, IL">Chicago, IL</option>
+                <option value="Miami, FL">Miami, FL</option>
+                <option value="Atlanta, GA">Atlanta, GA</option>
+              </select>
+            </div>
+          </div>
+          <section class="career-paths" aria-labelledby="career-path-title">
+            <h2 id="career-path-title">Choose your background</h2>
+            <p>Your experience shapes your advantage as an agent.</p>
+            <div class="origin-grid" id="origin-choices">
+              <button type="button" class="origin-btn selected" data-origin="scouting" aria-pressed="true">
+                <span><strong class="career-path-title">Talent Scout</strong><span class="career-path-role">Former regional scout</span></span>
+                <span class="career-path-funds">$50,000<small>Starting funds</small></span>
+                <span class="career-path-details"><b>Strength:</b> Sign prospects more easily. <b>Trade-off:</b> No contract or endorsement specialty.</span>
+              </button>
+              <button type="button" class="origin-btn" data-origin="law" aria-pressed="false">
+                <span><strong class="career-path-title">Contract Specialist</strong><span class="career-path-role">Sports attorney</span></span>
+                <span class="career-path-funds">$55,000<small>Starting funds</small></span>
+                <span class="career-path-details"><b>Strength:</b> Better contract leverage and renewals. <b>Trade-off:</b> No recruiting boost.</span>
+              </button>
+              <button type="button" class="origin-btn" data-origin="marketing" aria-pressed="false">
+                <span><strong class="career-path-title">Brand Builder</strong><span class="career-path-role">Brand &amp; NIL executive</span></span>
+                <span class="career-path-funds">$48,000<small>Starting funds</small></span>
+                <span class="career-path-details"><b>Strength:</b> Better sponsorship odds and fees. <b>Trade-off:</b> Lowest starting funds.</span>
+              </button>
+            </div>
+          </section>
+          <div class="career-launch-footer">
+            <button id="btn-start-career" type="button" class="btn-action primary">Begin Career</button>
           </div>
         </div>
-
-        <button id="btn-start-career" type="button" class="btn-action primary" style="width:100%;">
-          Open Agency Doors
-        </button>
-      </div>
+      </section>
     </div>
 
     <!-- TOP HEADER -->
@@ -10886,7 +10920,7 @@ function pitchProspect(id, odds) {
         ["History Starts Here", "The first Dominion Crown is unclaimed. The Immortals are yet to be named. As an agent, your clients can help write the league’s first chapters.", "./dpf-art/dominion-crown.webp"]
       ];
       const step = Math.max(0,Math.min(2,Number(introStep)||0));
-      const legacy = state.started && state.leagueRoster === "legacy";
+      const legacy = state.started && state.leagueRoster === "legacy" && document.getElementById("launch-screen").classList.contains("hidden");
       let body = "";
       if (page === "intro") {
         const [headline, copy, art] = intro[step];
@@ -11154,13 +11188,15 @@ function pitchProspect(id, odds) {
     function showTitleHome() {
       document.getElementById("title-home-panel").classList.remove("hidden");
       document.getElementById("new-career-panel").classList.add("hidden");
+      document.getElementById("launch-screen").scrollTop = 0;
       updateTitleScreenMeta();
     }
 
     function showNewCareerSetup() {
-      document.querySelectorAll("#origin-choices .origin-btn").forEach(b => b.classList.toggle("selected", b.dataset.origin === "scouting"));
+      selectFounderBackground("scouting");
       document.getElementById("title-home-panel").classList.add("hidden");
       document.getElementById("new-career-panel").classList.remove("hidden");
+      document.getElementById("launch-screen").scrollTop = 0;
     }
 
     function continueExistingCareer() {
@@ -11293,12 +11329,16 @@ function pitchProspect(id, odds) {
 
     document.getElementById("btn-open-menu").addEventListener("click", openMenuDrawer);
 
-    document.querySelectorAll("#origin-choices .origin-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#origin-choices .origin-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        state.origin = btn.dataset.origin;
+    function selectFounderBackground(origin) {
+      if (!["scouting", "law", "marketing"].includes(origin)) return;
+      document.querySelectorAll("#origin-choices .origin-btn").forEach(b => {
+        const selected = b.dataset.origin === origin;
+        b.classList.toggle("selected", selected);
+        b.setAttribute("aria-pressed", String(selected));
       });
+    }
+    document.querySelectorAll("#origin-choices .origin-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectFounderBackground(btn.dataset.origin));
     });
 
     document.getElementById("btn-start-career").addEventListener("click", () => {
