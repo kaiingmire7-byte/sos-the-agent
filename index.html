@@ -5254,13 +5254,15 @@
       if (state.pendingEvent) return {label: state.pendingEvent.title, date: getDateString(), days: 0};
       const roster = state.prospects || [];
       const signed = roster.filter(p => p.signed);
-      const pro = signed.filter(p => p.stage === "Pro" && p.team && p.team !== "Unrestricted FA");
+      const pro = signed.filter(isCampClient);
       const draft = roster.filter(p => p.stage === "Draft prospect");
       const hasWeekly = signed.length > 0 || (state.ownedStakes || []).length > 0;
       const milestones = [
         { m:1, d:15, type:"COMBINE", label:"DPF Scouting Combine", eligible:draft.length > 0 },
         { m:2, d:10, type:"FREE_AGENCY", label:"DPF Free Agency", eligible:signed.some(p => p.stage === "Pro" && (!p.salary || p.team === "Unrestricted FA")) },
         { m:3, d:24, type:"DRAFT", label:"DPF Draft Night", eligible:draft.some(p => p.signed) },
+        { m:4, d:5, type:"TRANSFER_PORTAL", label:"College Transfer Portal", eligible:signed.some(isPortalClient) },
+        { m:5, d:10, type:"SPONSORSHIP", label:"Brand Partnership Summit", eligible:signed.some(p=>eligibleSponsors(p).length>0) },
         { m:6, d:20, type:"TRAINING_CAMP", label:"DPF Training Camp", eligible:pro.length > 0 },
         { m:7, d:28, type:"CUTDOWN", label:"DPF Roster Cutdown", eligible:pro.length > 0 },
         { m:10,d:3, type:"TRADE_DEADLINE", label:"DPF Trade Deadline", eligible:pro.length > 0 },
@@ -5407,13 +5409,16 @@
         const rookiePenalty = rookieRole === 'Developmental' ? 8 : rookieRole === 'Rotation' ? 3 : 0;
         // Elite performances remain possible, but ratings above 85 provide diminishing returns.
         const talentScore = Math.min(overall, 85) * 0.60 + Math.max(0, overall - 85) * 0.30;
-        const performanceScore = talentScore + 19 + form * 0.65 + preparation * 0.5 + planBoost - rookiePenalty + (Math.random() - 0.5) * 35;
+        const sponsorLoad=c.sponsorCampaignYear===state.year&&Number(c.sponsorCampaignWeeks)>0?3:0;
+        if(sponsorLoad)c.sponsorCampaignWeeks--;
+        const portalRoleBoost=c.stage==="College"&&c.portalDevelopmentYear===state.year?Math.max(-2,Math.min(2,Number(c.portalRoleModifier)||0)):0;
+        const performanceScore = talentScore + 19 + form * 0.65 + preparation * 0.5 + planBoost + portalRoleBoost - rookiePenalty - sponsorLoad + (Math.random() - 0.5) * 35;
         const excellent = performanceScore >= 72;
         const solid = performanceScore >= 55;
         c.careerForm = Math.max(-12, Math.min(12, form * 0.65 + (excellent ? 2.5 : solid ? 0 : -2.5)));
         c.careerDevelopmentXP = Math.max(0, Number(c.careerDevelopmentXP) || 0);
         const gain = excellent ? (plan === 'development' ? 23 : 15) : solid ? (plan === 'development' ? 12 : 7) : 2;
-        c.careerDevelopmentXP += gain;
+        c.careerDevelopmentXP += gain + (c.stage==="College"&&c.portalDevelopmentYear===state.year?Math.max(0,Math.min(3,Number(c.portalDevelopmentBonus)||0)):0);
         // Progression slows materially for established stars; potential is still a hard ceiling.
         const threshold = 110 + Math.max(0, overall - 65) * 3 + Math.max(0, overall - 82) * 16;
         let developed = false;
@@ -5566,6 +5571,8 @@
       if (m === 1 && d === 15) return "COMBINE";
       if (m === 2 && d === 10) return "FREE_AGENCY";
       if (m === 3 && d === 24) return "DRAFT";
+      if (m === 4 && d === 5) return "TRANSFER_PORTAL";
+      if (m === 5 && d === 10) return "SPONSORSHIP";
       if (m === 6 && d === 20) return "TRAINING_CAMP";
       if (m === 7 && d === 28) return "CUTDOWN";
       if (m === 10 && d === 3) return "TRADE_DEADLINE";
@@ -6210,7 +6217,7 @@
       CUTDOWN: {
         init(eventKey) {
           const clients = state.prospects
-            .filter(p => p.signed && p.stage === "Pro" && p.team && p.team !== "Unrestricted FA")
+            .filter(isCampClient)
             .map(c => cutdownEvaluateClient(c));
           return {
             type: "CUTDOWN",
@@ -6357,7 +6364,7 @@
 
       TRADE_DEADLINE: {
         init(eventKey) {
-          const proClients = state.prospects.filter(p => p.signed && p.stage === "Pro" && p.team && p.team !== "Unrestricted FA");
+          const proClients = state.prospects.filter(isCampClient);
           const scored = proClients.map(c => {
             const curTeam = getDpfTeams().find(t => t.name === c.team);
             const prestige = curTeam ? curTeam.prestige : 82;
@@ -6568,134 +6575,179 @@
           return { headerHtml, bodyHtml, footerHtml };
         }
       },
+      TRANSFER_PORTAL: {
+        init(eventKey) {
+          const cases=state.prospects.filter(isPortalClient).map(c=>({id:c.id,name:c.name,offers:portalOffers(c),resolved:false,note:""})).filter(c=>c.offers.length);
+          return {type:"TRANSFER_PORTAL",eventKey,title:"College Transfer Portal",cases};
+        },
+        render(ev){return renderPortalEvent(ev);}
+      },
+      SPONSORSHIP: {
+        init(eventKey) {
+          const cases=state.prospects.filter(c=>c.signed).map(c=>({id:c.id,name:c.name,offers:eligibleSponsors(c).map(sp=>sp.id),resolved:false,note:""})).filter(c=>c.offers.length);
+          return {type:"SPONSORSHIP",eventKey,title:"Brand Partnership Summit",cases};
+        },
+        render(ev){return renderSponsorEvent(ev);}
+      },
       TRAINING_CAMP: {
         init(eventKey) {
-          const signed = state.prospects.filter(p => p.signed && p.stage === "Pro" && p.team && p.team !== "Unrestricted FA");
-          const campClients = signed.slice(0, 2).map((c, idx) => ({
-            id: c.id,
-            name: c.name,
-            pos: c.pos,
-            grade: c.grade,
-            team: c.team || "Training Camp",
-            scenario: idx === 0
-              ? `${c.name} is pushing for first-team camp reps and extra media visibility.`
-              : `${c.name} is in a heated positional camp battle ahead of August preseason.`,
-            resolved: false,
-            note: ""
-          }));
-          return {
-            type: "TRAINING_CAMP",
-            eventKey,
-            title: `Year ${state.year} DPF Training Camp`,
-            date: getDateString(),
-            cases: campClients,
-            repGain: 0,
-            cashBonus: 0
-          };
+          const cases=state.prospects.filter(isCampClient).map(c=>({id:c.id,name:c.name,pos:c.pos,team:c.team,grade:c.grade,roll:Math.random(),resolved:false,note:""}));
+          return {type:"TRAINING_CAMP",eventKey,title:`Year ${state.year} DPF Training Camp`,cases,repGain:0,cashBonus:0};
         },
-        render(ev) {
-          const headerHtml = `
-            <div>
-              <div class="eyebrow">SUMMER CAMP &amp; HOLDOUT WATCH</div>
-              <h2>${escapeHtml(ev.title)}</h2>
-            </div>
-            <div style="text-align:right;font-size:11px;color:#8F99AB;">
-              <strong class="font-mono-num" style="color:#D4B876;">${fmtExact(state.capital)}</strong>
-              <div>Rep ${state.reputation}/100</div>
-            </div>
-          `;
-          const allDone = ev.cases.length === 0 || ev.cases.every(c => c.resolved);
-          const bodyHtml = `
-            <div class="card" style="background:#131720;">
-              <div class="eyebrow" style="margin-bottom:4px;">JULY 20 CAMP CHECKPOINT</div>
-              <p style="margin:0;font-size:12.5px;color:#8F99AB;line-height:1.45;">
-                ${ev.cases.length
-                  ? "Rosters report to summer camp. Guide your clients through camp battles and media spotlight before Cutdown Day."
-                  : "You have no signed clients in camp yet. Keep recruiting in Market to build your roster before August Cutdown Day."}
-              </p>
-            </div>
-            ${ev.cases.map((c, idx) => `
-              <div class="card" style="background:#131720;display:flex;flex-direction:column;gap:8px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div>
-                    <strong style="font-size:15px;">${escapeHtml(c.name)} (${c.pos})</strong>
-                    <small style="display:block;color:#8F99AB;font-size:11.5px;">${escapeHtml(c.team)} &middot; ${c.grade} OVR</small>
-                  </div>
-                  <span class="pill" style="font-size:10px;">${c.resolved ? "RESOLVED" : "CAMP DECISION"}</span>
-                </div>
-                <p style="margin:0;font-size:12px;color:#C8CEDB;line-height:1.4;">${escapeHtml(c.resolved ? c.note : c.scenario)}</p>
-                ${!c.resolved ? `
-                  <div style="display:grid;grid-template-columns:1fr;gap:6px;">
-                    <button type="button" class="btn-action sm primary" onclick="trainingCampResolve(${idx}, 'reps')">
-                      1. Push for Starter Reps (+4 Rep, +$1,500 Camp Bonus, -3% Trust)
-                    </button>
-                    <button type="button" class="btn-action sm" onclick="trainingCampResolve(${idx}, 'media')">
-                      2. Run Camp Media Tour (+8% Trust, +2 Rep)
-                    </button>
-                    <button type="button" class="btn-action sm" onclick="trainingCampResolve(${idx}, 'film')">
-                      3. Lock In on Playbook &amp; Prep (+1 OVR, +4% Trust)
-                    </button>
-                  </div>
-                ` : ""}
-              </div>
-            `).join("")}
-          `;
-          const footerHtml = `
-            <button type="button" class="btn-action primary" style="width:100%;" ${allDone ? "" : "disabled"} onclick="trainingCampFinalize()">
-              ${allDone ? "Continue to August Preseason" : "Resolve All Camp Decisions"}
-            </button>
-          `;
-          return { headerHtml, bodyHtml, footerHtml };
-        }
+        render(ev){return renderCampEvent(ev);}
       }
     };
 
-    function trainingCampResolve(idx, choice) {
-      const ev = state.pendingEvent;
-      if (!ev || ev.type !== "TRAINING_CAMP") return;
-      const item = ev.cases[idx];
-      if (!item || item.resolved) return;
-      const c = state.prospects.find(p => p.id === item.id);
-      if (choice === "reps") {
-        state.capital += 1500;
-        adjustAgencyReputation(4);
-        ev.cashBonus += 1500;
-        ev.repGain += 4;
-        if (c) c.trust = Math.max(0, c.trust - 3);
-        state.transactions.unshift({ date: getDateString(), label: `Training camp bonus: ${item.name}`, amount: 1500 });
-        item.note = `Demanded starter reps for ${item.name} (+$1,500 appearance bonus, +4 Rep, -3% Trust).`;
-      } else if (choice === "media") {
-        adjustAgencyReputation(2);
-        ev.repGain += 2;
-        if (c) c.trust = Math.min(100, c.trust + 8);
-        item.note = `Hosted camp media tour for ${item.name} (+8% Trust, +2 Rep).`;
-      } else {
-        if (c) {
-          c.grade = Math.min(99, c.grade + 1);
-          c.potential = Math.max(c.potential, c.grade);
-          c.trust = Math.min(100, c.trust + 4);
-        }
-        item.note = `${item.name} focused on playbook & conditioning (+1 OVR, +4% Trust).`;
+    function isCampClient(c){
+      return c.signed && c.stage==="Pro" && !!c.team && !/free agent|unrestricted fa/i.test(c.team) && Number(c.salary)>0;
+    }
+    function isPortalClient(c){
+      return c.signed && c.pipelineType==="Transfer Portal" && c.stage==="College" && c.nilSignedYear!==state.year && !(c.pitchCooldownUntil>getCurrentDayNumber()) && COLLEGES.some(col=>col.name!==c.team);
+    }
+    function portalOffers(c){
+      const choices=COLLEGES.filter(col=>col.name!==c.team),best=fn=>[...choices].sort((a,b)=>fn(b)-fn(a))[0];
+      const selected=[best(col=>col.nilPool),best(col=>col.prestige),best(col=>portalRole(c,col).score*100-col.prestige+col.dev*.2)];
+      for(const col of [...choices].sort((a,b)=>b.dev+b.prestige-a.dev-a.prestige))if(new Set(selected).size<3&&!selected.includes(col))selected.push(col);
+      return [...new Set(selected)].filter(Boolean).map(col=>col.id);
+    }
+    function portalRole(c,col){
+      const competition=80+(col.prestige-87)*.85;
+      const edge=c.grade-competition;
+      return edge>=2?{label:"Projected starter",score:3,modifier:2}:edge>=-3?{label:"Starting job competition",score:2,modifier:0}:{label:"Developmental rotation",score:1,modifier:-2};
+    }
+    function portalTerms(c,col){
+      const nil=Math.round(col.nilPool*18000*(c.grade/85)/5000)*5000;
+      const priority=c.portalPriority;
+      const fit=priority==="NIL / Rev-Share"?col.nilPool>=15.5:priority==="Contender Exposure"?col.prestige>=92:portalRole(c,col).score===3;
+      return {nil,fee:Math.round(nil*getMarketingFeePct(c)/100),fit};
+    }
+    function currentEventCase(ev){return ev.cases.find(x=>!x.resolved);}
+    function renderEventRecap(ev,kicker){
+      return {headerHtml:eventHeading(kicker,ev.title),bodyHtml:`<div class="card"><h3>Results</h3>${ev.cases.map(c=>`<div style="padding:9px 0;border-top:1px solid var(--line-subtle);"><strong>${escapeHtml(c.name)}</strong><div>${escapeHtml(c.note)}</div></div>`).join("")}</div>`,footerHtml:calendarButton("Return to HQ","finish")};
+    }
+    function eventLastResult(ev){
+      const last=ev.cases.filter(x=>x.resolved).at(-1);
+      return last?`<div class="card" style="border-color:var(--accent-gold);"><strong>${escapeHtml(last.name)}</strong><p>${escapeHtml(last.note)}</p></div>`:"";
+    }
+    function eventCaseHeading(ev,item,c,quote){
+      return `<div class="card"><div class="eyebrow">CLIENT ${ev.cases.indexOf(item)+1} OF ${ev.cases.length}</div><h2 style="margin:5px 0;">${escapeHtml(item.name)} · ${escapeHtml(c?.pos||item.pos||"")}</h2><small>${escapeHtml(c?.team||item.team||"")} · ${Number(c?.grade||item.grade)||0} OVR</small>${quote?`<p>“${escapeHtml(quote)}”</p>`:""}</div>`;
+    }
+    function renderPortalEvent(ev){
+      const item=currentEventCase(ev);
+      if(!item)return renderEventRecap(ev,"TRANSFER PORTAL");
+      const c=state.prospects.find(p=>p.id===item.id);
+      const quote={"Starting Snaps":"I need a place where I can get on the field and develop.","NIL / Rev-Share":"I need the best NIL package I can get.","Contender Exposure":"I want to play meaningful games on a national stage."}[c?.portalPriority]||"Find a better football opportunity.";
+      const eligible=!!c&&isPortalClient(c);
+      const bodyHtml=eventLastResult(ev)+eventCaseHeading(ev,item,c,quote)+(eligible?item.offers.map(id=>{
+        const col=COLLEGES.find(x=>x.id===id);if(!col)return "";
+        const t=portalTerms(c,col),role=portalRole(c,col);
+        return `<div class="card"><div style="display:flex;align-items:center;gap:10px;">${collegeLogo(col,44)}<div><strong>${escapeHtml(col.name)}</strong><small style="display:block;">${escapeHtml(col.conf)}</small></div></div><h3>${fmtExact(t.nil)} NIL</h3><div class="line"><span>Role</span><strong>${escapeHtml(role.label)} (${role.modifier>0?"+":""}${role.modifier} game score)</strong></div><div class="line"><span>Program strength / development</span><strong>${col.prestige} / ${col.dev}</strong></div><div class="line"><span>Agency fee</span><strong>${fmtExact(t.fee)}</strong></div>${calendarButton("Commit to "+col.name,"portal-"+id,false,t.fit?"Matches client priority":"Does not meet stated priority; trust may fall.")}</div>`;
+      }).join(""):"<p>Client is no longer eligible for a transfer.</p>");
+      return {headerHtml:eventHeading("TRANSFER PORTAL",ev.title),bodyHtml,footerHtml:calendarButton("Remain at current school","skip",false,"Current NIL: "+fmtMoney(Number(c?.salary)||0)+". No new commission.")};
+    }
+    function resolvePortalEvent(action){
+      const ev=state.pendingEvent,item=ev&&currentEventCase(ev);
+      if(ev?.type!=="TRANSFER_PORTAL"||!item)return;
+      const c=state.prospects.find(p=>p.id===item.id);
+      if(action==="skip"){item.note="Stayed at current school.";item.resolved=true;}
+      else{
+        const id=action.slice(7),col=COLLEGES.find(x=>x.id===id);
+        if(!action.startsWith("portal-")||!col||!item.offers.includes(id)||!c||col.name===c.team||!isPortalClient(c))return;
+        const t=portalTerms(c,col);
+        c.team=col.name;c.stage="College";c.salary=t.nil;c.guaranteed=t.nil;c.contractYears=1;c.nilSignedYear=state.year;c.pitchCooldownUntil=0;c.agentFee=getMarketingFeePct(c);
+        c.trust=Math.max(0,Math.min(100,c.trust+(t.fit?8:-4)));
+        c.portalDevelopmentYear=state.year;c.portalDevelopmentBonus=col.dev>=92?3:col.dev>=88?2:1;c.portalRoleModifier=portalRole(c,col).modifier;
+        state.capital+=t.fee;adjustAgencyReputation(4);state.careerStats.dealsClosed++;state.careerStats.contractVolume+=t.nil;
+        state.transactions.unshift({date:getDateString(),label:`Transfer portal NIL: ${c.name} to ${col.name}`,amount:t.fee});
+        c.careerPlanHistory=(c.careerPlanHistory||[]).slice(-5);c.careerPlanHistory.push(`Year ${state.year}: Transferred to ${col.name}; ${fmtMoney(t.nil)} NIL.`);
+        state.news=[`${c.name} commits to ${col.name} on a ${fmtMoney(t.nil)} NIL package.`,...(state.news||[])].slice(0,14);
+        item.note=`${col.name} · ${fmtMoney(t.nil)} NIL · +${fmtExact(t.fee)} fee · ${t.fit?"+8":"-4"} trust. Development bonus +${c.portalDevelopmentBonus} XP per game this season.`;item.resolved=true;
       }
-      item.resolved = true;
-      checkTrustDepartures();
-      saveState();
-      openEventModal();
+      saveState();openEventModal();
     }
 
-    function trainingCampFinalize() {
-      const ev = state.pendingEvent;
-      if (!ev || ev.type !== "TRAINING_CAMP") return;
-      state.inbox.unshift({
-        id: `msg-camp-${state.year}`,
-        unread: true,
-        from: "DPF Training Camp Wire",
-        date: getDateString(),
-        title: `Year ${state.year} Training Camp Summary`,
-        body: ev.cases.length
-          ? `${ev.cases.map(c => c.note).join(" ")} Total camp gains: +${ev.repGain} Rep${ev.cashBonus > 0 ? `, +${fmtExact(ev.cashBonus)}` : ""}.`
-          : "Training camp opened across all 32 DPF clubs. Visit Market to sign clients before Cutdown Day."
-      });
+    function sponsorEligible(c,sp){
+      const active=Array.isArray(c.sponsors)?c.sponsors:[];
+      return c.signed&&c.grade>=sp.minGrade&&!active.includes(sp.name)&&!active.some(n=>SPONSORS.find(x=>x.name===n)?.exclusivity===sp.exclusivity)&&!((c.sponsorCooldowns||{})[sp.id]>getCurrentDayNumber());
+    }
+    function eligibleSponsors(c){return SPONSORS.filter(sp=>sponsorEligible(c,sp));}
+    function sponsorTerms(c,sp,kind){
+      const full=kind==="full",payout=Math.round(sp.payout*(full?1:.75));
+      return {payout,fee:Math.round(payout*getMarketingFeePct(c)/100),weeks:full?3:0};
+    }
+    function sponsorPitchOdds(c,sp){return Math.min(95,Math.max(25,55+(c.grade-sp.minGrade)*3+Math.round(state.reputation*.25)+(state.origin==="marketing"?12:0)+(state.staff.includes("marketing")?10:0)));}
+    function renderSponsorEvent(ev){
+      const item=currentEventCase(ev);
+      if(!item)return renderEventRecap(ev,"BRAND PARTNERSHIPS");
+      const c=state.prospects.find(p=>p.id===item.id);
+      const focus=c?getClientPriorities(c).topLabel:"";
+      const bodyHtml=eventLastResult(ev)+eventCaseHeading(ev,item,c,focus==="Money"?"I’m open to a bigger commitment if the money is right.":"I want a good sponsorship without distracting from football.")+
+      item.offers.map(id=>{
+        const sp=SPONSORS.find(x=>x.id===id);if(!sp||!c||!sponsorEligible(c,sp))return "";
+        const full=sponsorTerms(c,sp,"full"),light=sponsorTerms(c,sp,"light");
+        return `<div class="card"><strong>${escapeHtml(sp.name)}</strong><small style="display:block;">${escapeHtml(sp.exclusivity)} · exclusive</small><p>${escapeHtml(sp.desc)}</p>${calendarButton("Full campaign · "+fmtMoney(full.payout),"brand-full-"+id,false,fmtExact(full.fee)+" agency fee · first 3 game weeks: −3 performance score")}${calendarButton("Light campaign · "+fmtMoney(light.payout),"brand-light-"+id,false,fmtExact(light.fee)+" agency fee · no game-week penalty")}</div>`;
+      }).join("");
+      return {headerHtml:eventHeading("BRAND PARTNERSHIPS",ev.title),bodyHtml,footerHtml:calendarButton("Decline campaigns","skip")};
+    }
+    function resolveSponsorEvent(action){
+      const ev=state.pendingEvent,item=ev&&currentEventCase(ev);
+      if(ev?.type!=="SPONSORSHIP"||!item)return;
+      const c=state.prospects.find(p=>p.id===item.id);
+      if(action==="skip"){item.note="No new brand deal.";item.resolved=true;}
+      else{
+        const match=/^brand-(full|light)-(.+)$/.exec(action);
+        if(!match||!c||!item.offers.includes(match[2]))return;
+        const sp=SPONSORS.find(x=>x.id===match[2]);if(!sp||!sponsorEligible(c,sp))return;
+        const t=sponsorTerms(c,sp,match[1]),money=getClientPriorities(c).topLabel==="Money";
+        c.sponsors=Array.isArray(c.sponsors)?c.sponsors:[];c.sponsors.push(sp.name);
+        c.sponsorCampaignYear=state.year;c.sponsorCampaignWeeks=t.weeks;
+        const trust=money?(t.weeks?8:3):(t.weeks?1:6);
+        c.trust=Math.min(100,c.trust+trust);
+        state.capital+=t.fee;adjustAgencyReputation(3);
+        state.careerStats.dealsClosed++;state.careerStats.contractVolume+=t.payout;
+        state.transactions.unshift({date:getDateString(),label:`${c.name} × ${sp.name} brand fee`,amount:t.fee});
+        item.note=`${sp.name} · ${fmtMoney(t.payout)} deal · +${fmtExact(t.fee)} fee · +${trust} trust${t.weeks?" · 3 game weeks of campaign obligations":""}.`;item.resolved=true;
+      }
+      saveState();openEventModal();
+    }
+
+    function campOdds(c){
+      const team=getDpfTeams().find(t=>t.name===c.team);
+      return Math.max(30,Math.min(88,55+(c.grade-80)*2+(team&&getProDepthRole(team,c).edge>=7?10:0)));
+    }
+    function renderCampEvent(ev){
+      const item=currentEventCase(ev);
+      if(!item)return renderEventRecap(ev,"TRAINING CAMP");
+      const c=state.prospects.find(p=>p.id===item.id);
+      if(!c||!isCampClient(c))return {headerHtml:eventHeading("TRAINING CAMP",ev.title),bodyHtml:eventCaseHeading(ev,item,c,"No active roster spot."),footerHtml:calendarButton("Skip","skip")};
+      const team=getDpfTeams().find(t=>t.name===c.team),role=team?getProDepthRole(team,c).short:"Camp battle";
+      const odds=campOdds(c),risk=cutdownEvaluateClient(c).cutRisk;
+      return {headerHtml:eventHeading("TRAINING CAMP",ev.title),bodyHtml:eventLastResult(ev)+eventCaseHeading(ev,item,c,"I’m trying to secure my role before cutdown.")+`<div class="card"><div class="line"><span>Current role</span><strong>${escapeHtml(role)}</strong></div><div class="line"><span>Estimated cut risk</span><strong>${risk}%</strong></div>${calendarButton("Compete for first-team reps","camp-reps",false,`${odds}% chance of strong camp: cut risk −18 points, form +4. Failure: cut risk +12, form −3.`)}${calendarButton("Fund private coaching · $2,500","camp-film",state.capital<2500,"Cut risk −10 points, form +2, +30 development XP.")}${calendarButton("Prioritize recovery & film","camp-recovery",false,"Cut risk −5 points, form +1, +4 trust. Free.")}</div>`,footerHtml:""};
+    }
+    function trainingCampResolve(idx,choice){
+      const ev=state.pendingEvent;
+      if(ev?.type!=="TRAINING_CAMP")return;
+      const item=currentEventCase(ev),c=item&&state.prospects.find(p=>p.id===item.id);
+      if(!item||ev.cases[idx]!==item||item.resolved)return;
+      if(!c||!isCampClient(c)){if(choice!=="skip")return;item.note="No active roster spot.";item.resolved=true;saveState();openEventModal();return;}
+      if(choice==="media")choice="recovery";
+      if(!["reps","film","recovery"].includes(choice)||choice==="film"&&state.capital<2500)return;
+      let risk,form,xp=0,trust=0;
+      if(choice==="reps"){
+        const good=(Number.isFinite(item.roll)?item.roll:Math.random())*100<campOdds(c);
+        risk=good?-18:12;form=good?4:-3;trust=good?5:-3;
+      }else if(choice==="film"){
+        risk=-10;form=2;xp=30;trust=2;state.capital-=2500;
+        state.transactions.unshift({date:getDateString(),label:`Private camp coaching: ${c.name}`,amount:-2500});
+      }else{risk=-5;form=1;trust=4;}
+      c.campReport={year:state.year,risk,form,choice};c.careerForm=Math.max(-12,Math.min(12,(Number(c.careerForm)||0)+form));c.careerDevelopmentXP=(Number(c.careerDevelopmentXP)||0)+xp;c.trust=Math.max(0,Math.min(100,c.trust+trust));
+      const nextRisk=cutdownEvaluateClient(c).cutRisk;
+      item.note=`${choice==="reps"?(risk<0?"Won first-team reps":"Lost the camp battle"):choice==="film"?"Private coaching completed":"Recovered and studied film"} · Cut risk now ${nextRisk}% · Form ${form>0?"+":""}${form} · Trust ${trust>0?"+":""}${trust}${xp?" · +"+xp+" development XP":""}.`;
+      item.resolved=true;saveState();openEventModal();
+    }
+    function trainingCampFinalize(){
+      const ev=state.pendingEvent;
+      if(ev?.type!=="TRAINING_CAMP"||ev.cases.some(c=>!c.resolved))return;
       completeGenericEvent();
     }
 
@@ -6796,6 +6848,12 @@
         else if(action==="fa-sign")faAcceptOffer(ev.clients[ev.activeIdx]?.selectedOfferIdx);
         else if(action==="fa-skip")faSkipClient();
         else if(action==="fa-finish")faFinalizeRecap();
+      } else if(ev.type==="TRANSFER_PORTAL"||ev.type==="SPONSORSHIP"||ev.type==="TRAINING_CAMP"){
+        const item=currentEventCase(ev);
+        if(action==="finish"&&!item)completeGenericEvent();
+        else if(ev.type==="TRANSFER_PORTAL")resolvePortalEvent(action);
+        else if(ev.type==="SPONSORSHIP")resolveSponsorEvent(action);
+        else if(item&&(action.startsWith("camp-")||action==="skip"))trainingCampResolve(ev.cases.indexOf(item),action==="skip"?"skip":action.slice(5));
       } else if (["GAME_WEEK","YEAR_START"].includes(ev.type)) {
         if (action==="finish" || (ev.type==="YEAR_START" && action==="market")) {
           completeGenericEvent();
@@ -6890,7 +6948,7 @@
       closeEventModal();
       saveState();
       renderAll();
-      showNotice(`${ev.title} briefing complete.`);
+      showNotice(`${ev.title} complete.`);
     }
 
     function draftStartTicker() {
@@ -7324,6 +7382,10 @@
         cutRisk = 42;
       }
 
+      if(c.campReport?.year===state.year&&cutRisk>0){
+        cutRisk=Math.max(0,Math.min(95,cutRisk+(Number(c.campReport.risk)||0)));
+        status=cutRisk>=55?"HIGH CUT RISK":cutRisk===0?"LOCKED IN":"ON THE BUBBLE";
+      }
       return {
         id: c.id,
         name: c.name,
@@ -9397,7 +9459,7 @@ function renderSpotlightHtml() {
       const timing = spotlightTiming(c);
       const story = c.agentCareerStory || {};
       const rookiePanel = c.rookieDraftYear != null ? `<div class="card"><div class="eyebrow">PROFESSIONAL CHAPTER · DRAFT CLASS Y${escapeHtml(String(c.rookieDraftYear))}</div><div class="line"><span>Draft selection</span><strong>Round ${escapeHtml(String(c.rookieDraftRound || '?'))} · #${escapeHtml(String(c.rookieDraftPick || '?'))}</strong></div><div class="line"><span>Drafted by</span><strong>${escapeHtml(c.rookieTeam || c.team || 'Unknown')}</strong></div><div class="line"><span>Rookie outlook</span><strong>${escapeHtml(c.rookieStatus || 'Awaiting debut')}</strong></div><div class="line"><span>Season assessment</span><strong>${escapeHtml(c.rookieSeasonGrade || 'Not evaluated')}</strong></div><div class="line"><span>Games / strong / difficult</span><strong>${Number(c.rookieGamesPlayed)||0} / ${Number(c.rookieStrongGames)||0} / ${Number(c.rookieStruggles)||0}</strong></div><p style="font-size:12px;color:var(--text-secondary);margin-top:8px">Playing opportunities depend on ability and performance. Rookie contracts remain fixed; this chapter continues after draft night.</p></div>` : '';
-      const professionalPanel = c.stage === 'Pro' ? `<div class="card"><div class="eyebrow">PROFESSIONAL CAREER</div><div class="line"><span>Current role</span><strong>${escapeHtml(c.proCareerRole || c.rookieStatus || 'Competing for snaps')}</strong></div><div class="line"><span>Completed seasons</span><strong>${Number(c.proCareerSeasons) || 0}</strong></div>${c.proSeasonArc ? `<div class="line"><span>Last season · Year ${Number(c.proSeasonArcYear)||"—"}</span><strong>${escapeHtml(c.proSeasonArc)}</strong></div><p style="font-size:12px;color:var(--text-secondary)">${escapeHtml(c.proSeasonArcDetail||"")}</p>` : ""}<div class="line"><span>Career outlook</span><strong>${c.proCareerRetirementWatch ? 'Retirement under consideration' : 'Active'}</strong></div><p style="font-size:12px;color:var(--text-secondary)">Roles update from recorded season results at the annual rollover. Star status is not guaranteed.</p></div>` : '';
+      const professionalPanel = c.stage === 'Pro' ? `<div class="card"><div class="eyebrow">PROFESSIONAL CAREER</div>${c.campReport?.year===state.year?`<div class="line"><span>Camp outcome · cut risk adjustment</span><strong>${c.campReport.risk>0?"+":""}${Number(c.campReport.risk)||0} pts</strong></div>`:""}<div class="line"><span>Current role</span><strong>${escapeHtml(c.proCareerRole || c.rookieStatus || 'Competing for snaps')}</strong></div><div class="line"><span>Completed seasons</span><strong>${Number(c.proCareerSeasons) || 0}</strong></div>${c.proSeasonArc ? `<div class="line"><span>Last season · Year ${Number(c.proSeasonArcYear)||"—"}</span><strong>${escapeHtml(c.proSeasonArc)}</strong></div><p style="font-size:12px;color:var(--text-secondary)">${escapeHtml(c.proSeasonArcDetail||"")}</p>` : ""}<div class="line"><span>Career outlook</span><strong>${c.proCareerRetirementWatch ? 'Retirement under consideration' : 'Active'}</strong></div><p style="font-size:12px;color:var(--text-secondary)">Roles update from recorded season results at the annual rollover. Star status is not guaranteed.</p></div>` : '';
       const isFeatured = getRisingStars().some(x=>String(x.id)===String(c.id));
       let body = '';
       if (tab === 'career') {
@@ -10493,10 +10555,7 @@ function renderSpotlightHtml() {
               .find(s => s && s.exclusivity === sp.exclusivity && s.id !== sp.id);
             const cdUntil = (c.sponsorCooldowns && c.sponsorCooldowns[sp.id]) || 0;
             const cdLeft = cdUntil > today ? cdUntil - today : 0;
-            const pitchOdds = Math.min(95, Math.max(25,
-              55 + (c.grade - sp.minGrade) * 3 + Math.round(state.reputation * 0.25) +
-              (state.origin === "marketing" ? 12 : 0) + (state.staff.includes("marketing") ? 10 : 0)
-            ));
+            const pitchOdds = sponsorPitchOdds(c,sp);
             const eligible = c.grade >= sp.minGrade && !already && !conflictSp && cdLeft === 0;
             let statusText = `${c.grade} OVR · Pitch Odds: ${pitchOdds}%`;
             let btnLabel = `Pitch (${pitchOdds}%)`;
@@ -10524,7 +10583,7 @@ function renderSpotlightHtml() {
     function executeSponsorDeal(clientId, sponsorId, commission, pitchOdds) {
       const c = state.prospects.find(x => x.id === clientId);
       const sp = SPONSORS.find(x => x.id === sponsorId);
-      if (!c || !c.signed || !sp) return;
+      if (!c || !sp || !sponsorEligible(c,sp)) return;
       commission = Math.round(sp.payout * getMarketingFeePct(c) / 100);
       const today = getCurrentDayNumber();
       c.sponsorCooldowns = c.sponsorCooldowns || {};
@@ -10533,7 +10592,7 @@ function renderSpotlightHtml() {
         return;
       }
 
-      const odds = typeof pitchOdds === "number" ? pitchOdds : 70;
+      const odds = sponsorPitchOdds(c,sp);
       if (Math.random() * 100 <= odds) {
         c.sponsors.push(sp.name);
         c.trust = Math.min(100, c.trust + 6);
