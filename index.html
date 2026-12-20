@@ -8493,15 +8493,31 @@ function renderSpotlightHtml() {
             </div>
           </div>
         </section>
+                <section class="milestone-strip-wrap" style="margin:10px 0 18px;">
+          <div class="milestone-strip-header" style="margin-bottom:8px;">
+            <span class="milestone-strip-title eyebrow">Season Calendar</span>
+          </div>
+          <div id="season-milestone-strip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;">
+            ${[
+              { date: "Jan 15", label: "Pre-Draft", active: next.date?.includes("Jan") },
+              { date: "Feb 24", label: "Combine", active: next.label?.includes("Combine") },
+              { date: "Mar 10", label: "FA Bell", active: next.label?.includes("FA") || next.date?.includes("Mar 10") },
+              { date: "Apr 24", label: "Draft Night", active: next.label?.includes("Draft") },
+              { date: "Jul 20", label: "Camp", active: next.label?.includes("Camp") },
+              { date: "Aug 28", label: "Cutdown", active: next.label?.includes("Cutdown") },
+              { date: "Sep 14", label: "Reg Season", active: state.month === 8 || next.label?.includes("Game Week") },
+              { date: "Nov 3", label: "Trade Ddl", active: next.label?.includes("Trade") },
+              { date: "Dec 28", label: "Crown", active: next.label?.includes("Crown") }
+            ].map(m => `
+              <div style="flex:0 0 auto;min-width:74px;padding:7px 10px;border-radius:10px;background:${m.active ? "rgba(212,184,118,0.16)" : "#14161A"};border:1px solid ${m.active ? "#D4B876" : "rgba(255,255,255,0.08)"};">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.06em;color:${m.active ? "#D4B876" : "#8E95A2"};text-transform:uppercase;">${m.date}</div>
+                <div style="font-size:11px;font-weight:700;color:${m.active ? "#F5F6F8" : "#C5CBD5"};margin-top:2px;white-space:nowrap;">${m.label}</div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
 
-        <div class="exec-section" style="border-bottom:0;padding-bottom:10px;">
-        <section class="milestone-strip-wrap">
-  <div class="milestone-strip-header">
-    <span class="milestone-strip-title">Season Calendar</span>
-  </div>
-  <div id="season-milestone-strip" class="milestone-strip"></div>
-</section>
-          <div class="exec-section-head" style="margin-bottom:0;">
+          <div class="exec-sectmion-head" style="margin-bottom:0;">
             <span class="eyebrow">${signed.length ? "YOUR CLIENTS" : "AVAILABLE PROSPECTS"}</span>
             <button type="button" onclick="switchTab('${signed.length ? "Clients" : "Market"}')" style="background:none;border:0;color:#D4B876;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;cursor:pointer;">VIEW ALL &rsaquo;</button>
           </div>
