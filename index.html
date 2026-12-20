@@ -11518,5 +11518,46 @@ function renderSpotlightHtml() {
       });
     }
   </script>
+<script>
+const SEASON_MILESTONES = [
+  { name: "Scouting Combine", date: "Feb 15", dayIndex: 46 },
+  { name: "Pro Days & FA",    date: "Mar 10", dayIndex: 69 },
+  { name: "DPF Draft",        date: "Apr 24", dayIndex: 114 },
+  { name: "Training Camp",    date: "Jul 25", dayIndex: 206 },
+  { name: "Regular Season",   date: "Sep 07", dayIndex: 250 },
+  { name: "Trade Deadline",   date: "Nov 03", dayIndex: 307 },
+  { name: "Dominion Crown",   date: "Feb 08", dayIndex: 404 }
+];
+
+function renderMilestoneStrip(currentDayIndex) {
+  const el = document.getElementById("season-milestone-strip");
+  if (!el) return;
+  const nextIdx = SEASON_MILESTONES.findIndex(m => m.dayIndex >= currentDayIndex);
+
+  el.innerHTML = SEASON_MILESTONES.map((m, i) => {
+    const isDone = m.dayIndex < currentDayIndex;
+    const isNext = i === nextIdx;
+    const daysAway = m.dayIndex - currentDayIndex;
+    const badge = isDone ? "Done" : (isNext ? (daysAway === 0 ? "Today" : `In ${daysAway}d`) : "");
+    const cls = isDone ? "is-done" : (isNext ? "is-next" : "");
+    return `
+      <div class="milestone-card ${cls}" ${isNext ? 'id="milestone-next"' : ""}>
+        <div class="milestone-dot-row">
+          <span class="milestone-dot"></span>
+          ${badge ? `<span class="milestone-badge">${badge}</span>` : ""}
+        </div>
+        <div class="milestone-name">${m.name}</div>
+        <div class="milestone-date">${m.date}</div>
+      </div>`;
+  }).join("");
+
+  const nextCard = document.getElementById("milestone-next");
+  if (nextCard) {
+    nextCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => renderMilestoneStrip(15));
+</script>
 
 </body></html>
