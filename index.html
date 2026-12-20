@@ -8938,68 +8938,7 @@
       }
     }
 
-    function pitchProspect(id, odds) {
-      const p = state.prospects.find(x => x.id === id);
-      if (!p || p.signed) return;
-      // Never trust a stale odds value from the button.
-      odds = computeProspectPitchOdds(p, selectedPitchAngle);
-      if (state.prospects.filter(x => x.signed).length >= state.rosterCap) { showNotice("Roster full — upgrade HQ before signing another client."); return; }
-      const minRep = getProspectMinReputation(p);
-      if (state.reputation < minRep) {
-        showNotice(`${p.name} requires ${minRep} Agency Reputation (current: ${state.reputation}).`);
-        return;
-      }
-      const today = getCurrentDayNumber();
-      if (p.pitchCooldownUntil && p.pitchCooldownUntil > today) {
-        showNotice(`${p.name} is in a ${p.pitchCooldownUntil - today}-day pitch cooldown.`);
-        return;
-      }
-      const stipendCost = p.pipelineType === "College" ? (p.stipend || 500) : 0;
-      if (stipendCost > 0 && state.capital < stipendCost) {
-        showNotice(`Insufficient capital (${fmtExact(stipendCost)} stipend required for College prospects).`);
-        return;
-      }
-      if (stipendCost > 0) {
-        state.capital -= stipendCost;
-        state.transactions.unshift({
-          date: getDateString(),
-          label: `College recruiting stipend: ${p.name}`,
-          amount: -stipendCost
-        });
-      }
-
-      const roll = Math.random() * 100;
-      if (roll <= odds) {
-        p.signed = true;
-        p.agentFee = p.askFee;
-        p.trust = 78;
-        p.pitchCooldownUntil = 0;
-        p.recruitmentPitch = selectedPitchAngle;
-        p.recruitmentFit = prospectPitchFit(p, selectedPitchAngle).aligned;
-        adjustAgencyReputation(4);
-        state.inbox.unshift({
-          id: `msg-sign-${p.id}`,
-          unread: true,
-          from: p.name,
-          date: getDateString(),
-          title: `${p.name} Signed Representation Agreement`,
-          body: `Standard Player Agent Contract executed at ${p.agentFee}% commission${stipendCost > 0 ? ` (${fmtExact(stipendCost)} upfront stipend)` : ""}. Open Clients to manage endorsements and contract negotiations.`
-        });
-        closeDrawer();
-        saveState();
-        renderAll();
-        showNotice(`${p.name} officially joined ${state.agencyName}!`);
-      } else {
-        p.pitchCooldownUntil = today + 14;
-        p.lastRecruitmentFeedback = prospectPitchFit(p, selectedPitchAngle).aligned ? "The athlete was interested but not ready to commit." : "Your pitch did not match what the athlete wanted.";
-        state.reputation = Math.max(1, state.reputation - 1);
-        closeDrawer();
-        saveState();
-        renderAll();
-        showNotice(`${p.name} declined. ${p.lastRecruitmentFeedback} Revisit in 14 days.`);
-      }
-    }
-
+    
     // Unified athlete hub: one location for football outlook, client intelligence, and history.
     function openAthleteHub(id, tab = 'career') {
       const c = state.prospects.find(x => String(x.id) === String(id) && x.signed);
@@ -9028,6 +8967,82 @@
         body = `${professionalHistory ? `<div class="card"><div class="eyebrow">PRO CAREER TIMELINE</div>${professionalHistory}</div>` : ''}${rookieHistory ? `<div class="card"><div class="eyebrow">PROFESSIONAL MILESTONES</div>${rookieHistory}</div>` : ''}<div class="card"><div class="eyebrow">CAREER JOURNAL</div>${entries}</div><div class="card"><div class="eyebrow">RECENT GAMES</div>${games||'<p style="font-size:12px">No games recorded yet.</p>'}</div><div class="card"><div class="eyebrow">RELATIONSHIP HISTORY</div>${relations||'<p style="font-size:12px">No conversations recorded yet.</p>'}</div>`;
       }
       openDrawer(`<div class="eyebrow">ATHLETE PROFILE</div><h2>${escapeHtml(c.name)}</h2><p style="font-size:12px;color:var(--text-secondary)">${escapeHtml(c.pos||'Athlete')} · ${escapeHtml(c.stage||'College')}</p>${nav}${body}<button class="btn-action sm" style="margin-top:12px" onclick="closeDrawer()">Close profile</button>`);
+    }
+function pitchProspect(id, odds) {
+      const p = state.prospects.find(x => x.id === id);
+      if (!p || p.signed) return;
+      // Never trust a stale odds value from the button.
+      odds = computeProspectPitchOdds(p, selectedPitchAngle);
+      if (state.prospects.filter(x => x.signed).length >= state.rosterCap) {
+        showNotice("Roster full — upgrade HQ before signing another client.");
+        return;
+      }
+      const minRep = getProspectMinReputation(p);
+      if (state.reputation < minRep) {
+        showNotice(`${p.name} requires ${minRep} Agency Reputation (current: ${state.reputation}).`);
+        return;
+      }
+      const today = getCurrentDayNumber();
+      if (p.pitchCooldownUntil && p.pitchCooldownUntil > today) {
+        showNotice(`${p.name} is in a ${p.pitchCooldownUntil - today}-day pitch cooldown.`);
+        return;
+      }
+      if ((p.pitchAttempts || 0) >= 3) {
+        showNotice(`${p.name} has already turned you down 3 times and isn't taking further meetings.`);
+        return;
+      }
+      const stipendCost = p.pipelineType === "College" ? (p.stipend || 500) : 0;
+      if (stipendCost > 0 && state.capital < stipendCost) {
+        showNotice(`Insufficient capital (${fmtExact(stipendCost)} stipend required for College prospects).`);
+        return;
+      }
+
+      p.pitchAttempts = (p.pitchAttempts || 0) + 1;
+      const roll = Math.random() * 100;
+      if (roll <= odds) {
+        if (stipendCost > 0) {
+          state.capital -= stipendCost;
+          state.transactions.unshift({
+            date: getDateString(),
+            label: `College recruiting stipend: ${p.name}`,
+            amount: -stipendCost
+          });
+        }
+        p.signed = true;
+        p.agentFee = p.askFee;
+        p.trust = 78;
+        p.pitchCooldownUntil = 0;
+        p.recruitmentPitch = selectedPitchAngle;
+        p.recruitmentFit = prospectPitchFit(p, selectedPitchAngle).aligned;
+        adjustAgencyReputation(4);
+        state.inbox.unshift({
+          id: `msg-sign-${p.id}`,
+          unread: true,
+          from: p.name,
+          date: getDateString(),
+          title: `${p.name} Signed Representation Agreement`,
+          body: `Standard Player Agent Contract executed at ${p.agentFee}% commission${stipendCost > 0 ? ` (${fmtExact(stipendCost)} upfront stipend)` : ""}. Open Clients to manage endorsements and contract negotiations.`
+        });
+        closeDrawer();
+        saveState();
+        renderAll();
+        showNotice(`${p.name} officially joined ${state.agencyName}!`);
+      } else {
+        p.pitchCooldownUntil = today + 14;
+        p.lastRecruitmentFeedback = prospectPitchFit(p, selectedPitchAngle).aligned
+          ? "The athlete was interested but not ready to commit."
+          : "Your pitch did not match what the athlete wanted.";
+        state.reputation = Math.max(1, state.reputation - 1);
+        closeDrawer();
+        saveState();
+        renderAll();
+        const triesLeft = 3 - p.pitchAttempts;
+        showNotice(
+          triesLeft > 0
+            ? `${p.name} declined. ${p.lastRecruitmentFeedback} Revisit in 14 days (${triesLeft} attempt${triesLeft === 1 ? "" : "s"} left).`
+            : `${p.name} declined and closed talks after 3 failed pitches.`
+        );
+      }
     }
 
     function openClientDrawer(id) {
