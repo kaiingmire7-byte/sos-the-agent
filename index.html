@@ -8660,6 +8660,7 @@ function renderSpotlightHtml() {
     }
 
     function openProspectDrawer(id) {
+    
       const raw = state.prospects.find(x => x.id === id);
       if (!raw) return;
       const p = ensureProspectPipelineFields(raw);
@@ -8678,10 +8679,14 @@ function renderSpotlightHtml() {
       const repLocked = state.reputation < minRep;
       const isNilOrCollege = p.pipelineType === "College" || (p.pipelineType === "Transfer Portal" && p.stage !== "Pro");
       const activeFeePct = isNilOrCollege ? getMarketingFeePct() : getProContractFeePct();
+      const isPro = p.stage === "Pro" || p.pipelineType === "Pro FA";
+      const pitchLabel = key => isPro
+        ? (key === "combine" ? "Contract Value & Guarantees" : key === "nil" ? "Contender Role & Ring Chase" : "Endorsements & Legacy")
+        : (key === "combine" ? "DPF Prep" : key === "nil" ? "NIL & Placement" : "Long-Term Development");
 
       openDrawer(`
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="eyebrow">PROSPECT EVALUATION</span>
+          <span class="eyebrow">${isPro ? "FREE AGENT EVALUATION" : "PROSPECT EVALUATION"}</span>
           <button type="button" class="btn-action sm" onclick="closeDrawer()">Close</button>
         </div>
         <div class="prospect-row">
@@ -8696,7 +8701,7 @@ function renderSpotlightHtml() {
           </div>
           <div class="prospect-grade">
             <strong class="font-mono-num" style="${!p.scouted ? "font-size:16px;" : ""}">${p.scouted ? p.grade : `${est.min}&ndash;${est.max}`}</strong>
-            <small>${p.scouted ? `Potential ${p.potential}` : "Est. OVR"}</small>
+            <small>${p.scouted ? (isPro ? "Veteran OVR" : `Potential ${p.potential}`) : "Est. OVR"}</small>
           </div>
         </div>
         <div class="card" style="border-color:var(--line-strong);padding:11px 12px;">
@@ -8707,7 +8712,7 @@ function renderSpotlightHtml() {
           </div>
           <p style="font-size:12px;color:var(--text-secondary);margin:9px 0 0;">${escapeHtml(p.priority || "Review the athlete's priorities before committing.")}</p>
           ${p.lastRecruitmentFeedback ? `<p style="font-size:11px;color:var(--status-warn);margin:6px 0;">Last meeting: ${escapeHtml(p.lastRecruitmentFeedback)}</p>` : ""}
-          <p style="font-size:11px;color:var(--accent-gold);margin:6px 0 0;">Best approach: ${prospectPitchFit(p, selectedPitchAngle).preferred.map(x => x === "combine" ? "DPF Prep" : x === "nil" ? "NIL & Placement" : "Long-Term Development").join(" / ")}</p>
+          <p style="font-size:11px;color:var(--accent-gold);margin:6px 0 0;">Best approach: ${prospectPitchFit(p, selectedPitchAngle).preferred.map(pitchLabel).join(" / ")}</p>
           ${repLocked || signedCount >= state.rosterCap || cdLeft > 0 || lowCapital ? `<p style="font-size:12px;color:var(--status-warn);margin:8px 0 0;">${repLocked ? `Requires ${minRep} reputation` : signedCount >= state.rosterCap ? "Roster full — upgrade HQ" : cdLeft > 0 ? `Pitch available in ${cdLeft} days` : `Requires ${fmtExact(stipendCost)} capital`}</p>` : ""}
           <button id="btn-pitch-prospect" type="button" class="btn-action primary" style="width:100%;margin-top:10px;" ${repLocked || signedCount >= state.rosterCap || cdLeft > 0 || lowCapital ? "disabled" : ""} onclick="pitchProspect('${p.id}', ${odds})">${stipendCost > 0 ? `Pitch Athlete · ${fmtExact(stipendCost)} Stipend` : `Pitch Athlete · ${activeFeePct}% Fee`}</button>
         </div>
@@ -8717,15 +8722,15 @@ function renderSpotlightHtml() {
           <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
             <div class="eyebrow">PITCH STRATEGY</div>
             <div id="pitch-angle-group" style="display:grid;grid-template-columns:1fr;gap:5px;">
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "combine" ? "primary" : ""}" data-angle="combine" onclick="selectPitchAngle('${p.id}', 'combine')" style="text-align:left;">DPF Prep</button>
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "nil" ? "primary" : ""}" data-angle="nil" onclick="selectPitchAngle('${p.id}', 'nil')" style="text-align:left;">NIL &amp; Placement</button>
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "dev" ? "primary" : ""}" data-angle="dev" onclick="selectPitchAngle('${p.id}', 'dev')" style="text-align:left;">Long-Term Development</button>
+              <button type="button" class="btn-action sm ${selectedPitchAngle === "combine" ? "primary" : ""}" data-angle="combine" onclick="selectPitchAngle('${p.id}', 'combine')" style="text-align:left;">${pitchLabel("combine")}</button>
+              <button type="button" class="btn-action sm ${selectedPitchAngle === "nil" ? "primary" : ""}" data-angle="nil" onclick="selectPitchAngle('${p.id}', 'nil')" style="text-align:left;">${pitchLabel("nil")}</button>
+              <button type="button" class="btn-action sm ${selectedPitchAngle === "dev" ? "primary" : ""}" data-angle="dev" onclick="selectPitchAngle('${p.id}', 'dev')" style="text-align:left;">${pitchLabel("dev")}</button>
             </div>
             <div class="line"><span>Current Pitch Odds</span><strong id="prospect-pitch-odds">${odds}%</strong></div>
             <small id="prospect-pitch-fit" style="color:var(--accent-gold);">${prospectPitchFit(p, selectedPitchAngle).aligned ? "Matches athlete priorities" : "Does not match athlete priorities"}</small>
             <div class="line"><span>Production</span><strong>${p.scouted ? p.stats : "Private workout required"}</strong></div>
             <div class="line"><span>Scouting Trait</span><strong>${p.scouted ? (p.trait || "Clutch Performer") : "Hidden until scouted"}</strong></div>
-            <div class="line"><span>Draft / Class</span><strong>${p.pipelineType === "Draft Class" ? `Proj ${p.projRound} · ${p.combineStatus}` : (p.pipelineType === "Transfer Portal" ? `${p.eligibility} · ${p.portalPriority}` : `${p.classYear} · ${p.upsideCeiling} Upside`)}</strong></div>
+            <div class="line"><span>${isPro ? "Contract Status" : "Draft / Class"}</span><strong>${isPro ? `${escapeHtml(p.team || "Unrestricted FA")} · Age ${p.age}` : (p.pipelineType === "Draft Class" ? `Proj ${p.projRound} · ${p.combineStatus}` : (p.pipelineType === "Transfer Portal" ? `${p.eligibility} · ${p.portalPriority}` : `${p.classYear} · ${p.upsideCeiling} Upside`))}</strong></div>
             <div class="line"><span>Fee</span><strong>${activeFeePct}%</strong></div>
           </div>
         </details>
