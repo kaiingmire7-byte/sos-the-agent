@@ -10785,7 +10785,6 @@ function pitchProspect(id, odds) {
       state.transactions = [{ date: "Y1 · Jan 15", label: "Founder seed capital", amount: state.capital }];
       state.started = true;
       state.tutorialSeen = false;
-      enrollSpotlightQB(); // Guaranteed introductory client; no recruitment roll.
       document.getElementById("launch-screen").classList.add("hidden");
       saveState();
       renderAll();
