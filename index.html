@@ -8495,6 +8495,12 @@ function renderSpotlightHtml() {
         </section>
 
         <div class="exec-section" style="border-bottom:0;padding-bottom:10px;">
+        <section class="milestone-strip-wrap">
+  <div class="milestone-strip-header">
+    <span class="milestone-strip-title">Season Calendar</span>
+  </div>
+  <div id="season-milestone-strip" class="milestone-strip"></div>
+</section>
           <div class="exec-section-head" style="margin-bottom:0;">
             <span class="eyebrow">${signed.length ? "YOUR CLIENTS" : "AVAILABLE PROSPECTS"}</span>
             <button type="button" onclick="switchTab('${signed.length ? "Clients" : "Market"}')" style="background:none;border:0;color:#D4B876;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;cursor:pointer;">VIEW ALL &rsaquo;</button>
