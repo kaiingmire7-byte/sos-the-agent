@@ -5812,7 +5812,7 @@
             options: [
               { label: "Hire Appeals Attorney (-$10,000, +10% Trust, -2 Rep)", trust: 10, rep: -2, capital: -10000, grade: 0, note: `Hired appeals counsel for ${c.name} (-$10,000, +10% Trust, -2 Rep).` },
               { label: "Apologize & Cooperate ($0, -12% Trust, +4 Rep)", trust: -12, rep: 4, capital: 0, grade: 0, note: `Cooperated with league discipline for ${c.name} (-12% Trust, +4 Rep).` },
-              { label: "Cut Ties & Drop Client ($0, +6 Rep, Loses Client)", trust: -80, rep: 6, capital: 0, grade: 0, note: `Dropped ${c.name} following suspension (+6 Rep, client released).` }
+              { label: "Cut Ties & Drop Client ($0, +6 Rep, Loses Client)", releaseClient: true, trust: -80, rep: 6, capital: 0, grade: 0, note: `Dropped ${c.name} following suspension (+6 Rep, client released).` }
             ]
           }
         });
@@ -5831,7 +5831,7 @@
             options: [
               { label: "Full Crisis War Room (-$15,000, +10% Trust, -5 Rep)", trust: 10, rep: -5, capital: -15000, grade: 0, note: `Launched legal & PR war room for ${c.name} (-$15,000, +10% Trust, -5 Rep).` },
               { label: "Freeze Brands & Lay Low ($0, -10% Trust, -3 Rep)", trust: -10, rep: -3, capital: 0, grade: 0, note: `Froze ${c.name}'s brand activity during legal review (-10% Trust, -3 Rep).` },
-              { label: "Terminate Representation ($0, +5 Rep, Loses Client)", trust: -80, rep: 5, capital: 0, grade: 0, note: `Terminated ${c.name} amid legal trouble (+5 Rep, client released).` }
+              { label: "Terminate Representation ($0, +5 Rep, Loses Client)", releaseClient: true, trust: -80, rep: 5, capital: 0, grade: 0, note: `Terminated ${c.name} amid legal trouble (+5 Rep, client released).` }
             ]
           }
         });
@@ -8890,7 +8890,8 @@ function renderSpotlightHtml() {
 
     function renderInbox() {
       const unreadCount = state.inbox.filter(m => m.unread).length;
-      document.getElementById("view-Inbox").innerHTML = `
+      const inboxPanel = document.getElementById("view-Inbox");
+      inboxPanel.innerHTML = `
         <section class="exec-hero compact">
           <img class="exec-hero-bg" src="${ART_BOARDROOM}" alt="Agency Inbox" onerror="this.onerror=null;this.src='${DEFAULT_HQ_BANNER}';" />
           <div class="exec-hero-inner">
@@ -8904,7 +8905,7 @@ function renderSpotlightHtml() {
         ` : ""}
         <div class="tile-list" style="gap:10px !important;">
           ${state.inbox.filter(msg => (msg.dilemma && !msg.resolvedChoice) || msg.unread).map(msg => `
-            <div class="card" style="border-color: ${msg.unread ? "var(--line-strong)" : "var(--line-subtle)"};" onclick="markMessageRead('${msg.id}')">
+            <div class="card" style="border-color: ${msg.unread ? "var(--line-strong)" : "var(--line-subtle)"};" data-inbox-id="${escapeHtml(msg.id)}">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
                 <span class="eyebrow">${escapeHtml(msg.from)}</span>
                 <div style="display:flex;align-items:center;gap:6px;">
@@ -8917,7 +8918,7 @@ function renderSpotlightHtml() {
               ${msg.dilemma && !msg.resolvedChoice ? `
                 <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px;">
                   ${msg.dilemma.options.map((opt, idx) => `
-                    <button type="button" class="btn-action sm ${idx === 0 ? "primary" : ""}" ${opt.capital < 0 && state.capital < Math.abs(opt.capital) ? "disabled" : ""} onclick="event.stopPropagation(); resolveInboxDilemma('${msg.id}', ${idx})">
+                    <button type="button" class="btn-action sm ${idx === 0 ? "primary" : ""}" ${opt.capital < 0 && state.capital < Math.abs(opt.capital) ? "disabled" : ""} data-inbox-option="${idx}">
                       ${escapeHtml(opt.label)}
                     </button>
                   `).join("")}
@@ -8933,6 +8934,22 @@ function renderSpotlightHtml() {
         ${(state.inbox || []).some(msg => !msg.unread && (!msg.dilemma || msg.resolvedChoice)) ? `<button type="button" class="btn-action sm" onclick="openInboxArchive()">Read messages (${state.inbox.filter(msg => !msg.unread && (!msg.dilemma || msg.resolvedChoice)).length})</button>` : ""}
         </div>
       `;
+      inboxPanel.removeEventListener("click", handleInboxClick);
+      inboxPanel.addEventListener("click", handleInboxClick);
+    }
+
+    function handleInboxClick(event) {
+      const card = event.target.closest("[data-inbox-id]");
+      if (!card || !event.currentTarget.contains(card)) return;
+      const option = event.target.closest("button[data-inbox-option]");
+      if (option && card.contains(option)) {
+        if (option.disabled) return;
+        const index = Number(option.dataset.inboxOption);
+        if (!Number.isInteger(index) || index < 0) return;
+        resolveInboxDilemma(card.dataset.inboxId, index);
+        return;
+      }
+      markMessageRead(card.dataset.inboxId);
     }
 
     function openInboxArchive() {
@@ -8941,40 +8958,47 @@ function renderSpotlightHtml() {
     }
 
     function resolveInboxDilemma(msgId, optionIdx) {
-      const msg = state.inbox.find(m => m.id === msgId);
-      if (!msg || !msg.dilemma || msg.resolvedChoice) return;
+      const msg = state.inbox.find(m => String(m.id) === String(msgId));
+      if (!msg || !msg.dilemma || msg.resolvedChoice || !Number.isInteger(optionIdx) || optionIdx < 0 || !Array.isArray(msg.dilemma.options)) return false;
       const opt = msg.dilemma.options[optionIdx];
-      if (!opt) return;
-      if (opt.capital < 0 && state.capital < Math.abs(opt.capital)) {
-        showNotice(`Insufficient capital (${fmtExact(Math.abs(opt.capital))} required).`);
-        return;
-      }
-
+      if (!opt) return false;
       const client = state.prospects.find(p => p.id === msg.dilemma.clientId);
-      if (client) {
-        client.trust = Math.min(100, Math.max(20, client.trust + (opt.trust || 0)));
-        if (opt.grade) {
-          client.grade = Math.min(99, client.grade + opt.grade);
-          client.potential = Math.max(client.potential, client.grade);
-        }
+      if (!client || !client.signed) {
+        msg.resolvedChoice = "Decision closed: athlete no longer represented.";
+        msg.unread = false;
+        saveState(); renderAll(); showNotice(msg.resolvedChoice);
+        return true;
       }
-      if (opt.rep) {
-        adjustAgencyReputation(opt.rep);
-      }
-      if (opt.capital) {
-        state.capital += opt.capital;
-        state.transactions.unshift({
-          date: getDateString(),
-          label: `${msg.title.split(":")[0]}: ${client ? client.name : "Client"}`,
-          amount: opt.capital
-        });
+      const capital = Number(opt.capital || 0);
+      if (!Number.isFinite(capital)) return false;
+      if (capital < 0 && state.capital < -capital) {
+        showNotice(`Insufficient capital (${fmtExact(-capital)} required).`);
+        return false;
       }
 
-      msg.resolvedChoice = opt.note;
+      client.trust = Math.min(100, Math.max(20, Number(client.trust || 0) + (Number(opt.trust) || 0)));
+      if (opt.grade) {
+        client.grade = Math.min(99, Number(client.grade) + Number(opt.grade));
+        client.potential = Math.max(client.potential, client.grade);
+      }
+      if (opt.rep) adjustAgencyReputation(Number(opt.rep));
+      if (capital) {
+        state.capital += capital;
+        state.transactions.unshift({date: getDateString(), label: `${msg.title.split(":")[0]}: ${client.name}`, amount: capital});
+      }
+
+      // The two explicit crisis release options must actually remove representation.
+      // Index/kind fallback supports existing careers generated before this fix.
+      if (opt.releaseClient === true || ((msg.dilemma.kind === "suspension" || msg.dilemma.kind === "legal") && optionIdx === 2)) {
+        client.signed = false;
+        delete client.recruitCounter;
+      }
+      msg.resolvedChoice = String(opt.note || opt.label || "Decision recorded.");
       msg.unread = false;
       saveState();
       renderAll();
-      showNotice(opt.note);
+      showNotice(msg.resolvedChoice);
+      return true;
     }
 
     // Agency progression is earned through actual signed clients, contracts and draft success.
@@ -10831,18 +10855,22 @@ function renderSpotlightHtml() {
         </div>
         <div style="display:flex;flex-direction:column;gap:7px;">
           ${msg.dilemma.options.map((opt, idx) => `
-            <button type="button" class="btn-action ${idx === 0 ? "primary" : ""}" style="width:100%;text-align:left;font-size:12.5px;" ${opt.capital < 0 && state.capital < Math.abs(opt.capital) ? "disabled" : ""} onclick="resolveAlertPopup('${msg.id}', ${idx})">
+            <button type="button" class="btn-action ${idx === 0 ? "primary" : ""}" style="width:100%;text-align:left;font-size:12.5px;" ${opt.capital < 0 && state.capital < Math.abs(opt.capital) ? "disabled" : ""} data-alert-option="${idx}">
               ${escapeHtml(opt.label)}
             </button>
           `).join("")}
         </div>
         <button type="button" class="btn-action sm" style="width:100%;opacity:0.75;" onclick="closeDrawer()">Decide Later (Stays in Inbox)</button>
       `);
+      document.getElementById("drawer-content").querySelectorAll("button[data-alert-option]").forEach(button => {
+        button.addEventListener("click", () => {
+          if (!button.disabled) resolveAlertPopup(msg.id, Number(button.dataset.alertOption));
+        });
+      });
     }
 
     function resolveAlertPopup(msgId, optionIdx) {
-      resolveInboxDilemma(msgId, optionIdx);
-      closeDrawer();
+      if (resolveInboxDilemma(msgId, optionIdx)) closeDrawer();
     }
 
     function checkAndShowPendingAlertPopup() {
