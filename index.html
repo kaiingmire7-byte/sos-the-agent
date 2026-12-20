@@ -6119,174 +6119,36 @@
           };
         },
         render(ev) {
-          const headerHtml = `
-            <div class="event-modal-badges">
-              <span class="pill">LIVE DPF DRAFT</span>
-              <span class="font-mono-num" style="font-size:11px;color:#8F99AB;">${escapeHtml(getDateString())}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-              <h2 id="eventModalTitle" style="margin:0;font-family:'Oswald',sans-serif;font-size:22px;color:#F1F3F7;">${escapeHtml(ev.title)}</h2>
-              <span class="font-mono-num" style="font-size:12px;color:#D4B876;">${fmtExact(state.capital)} &middot; ${state.reputation} Rep</span>
-            </div>
-          `;
-
-          let bodyHtml = "";
-          let footerHtml = "";
-
-          if (ev.stage === "BOARD") {
-            bodyHtml = `
-              <div class="card" style="background:#131720;border-color:rgba(201,169,98,0.28);">
-                <div class="eyebrow">STAGE 1 &middot; PRE-DRAFT WAR ROOM</div>
-                <p style="margin:6px 0 0;font-size:12.5px;color:#8F99AB;line-height:1.45;">
-                  You have <strong style="color:#F1F3F7;">${ev.clients.length}</strong> draft-eligible client${ev.clients.length > 1 ? "s" : ""} in tonight's pool. Review projected slots and interested DPF clubs before the clock starts.
-                </p>
-              </div>
-              ${ev.clients.map(cl => `
-                <div class="card" style="background:#131720;display:flex;flex-direction:column;gap:8px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div>
-                      <strong style="font-family:'Oswald',sans-serif;font-size:18px;">${escapeHtml(cl.name)} (${cl.pos})</strong>
-                      <small style="display:block;color:#8F99AB;">${cl.grade} OVR &middot; Projected Round ${cl.projRound} (~Pick #${cl.projPick})</small>
-                    </div>
-                    <span class="pill">RD ${cl.projRound}</span>
-                  </div>
-                  <div style="font-size:11.5px;color:#B9C4D2;line-height:1.5;">
-                    Form ${cl.evaluation.form >= 0 ? '+' : ''}${cl.evaluation.form.toFixed(1)} · Preparation ${cl.evaluation.prep}/10 · Scouting ${cl.evaluation.scouting}/8<br>
-                    Career plan: ${escapeHtml(cl.evaluation.plan || 'Not set')} · Evaluation impact ${cl.evaluation.adjustment >= 0 ? '+' : ''}${cl.evaluation.adjustment} spots
-                  </div>
-                  <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:7px;">
-                    <div class="eyebrow" style="margin-bottom:4px;">INTERESTED DPF CLUBS</div>
-                    ${cl.interestedTeams.map(t => `
-                      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#8F99AB;padding:2px 0;">
-                        <span style="color:#F1F3F7;">${escapeHtml(t.name)}</span>
-                        <span class="font-mono-num">$${t.capSpace.toFixed(1)}M Cap &middot; ${t.needMatch ? `Needs ${cl.pos}` : t.need}</span>
-                      </div>
-                    `).join("")}
-                  </div>
-                </div>
-              `).join("")}
-            `;
-            footerHtml = `
-              <button type="button" class="btn-action primary" style="width:100%;" onclick="draftStartTicker()">
-                Open Live Draft Ticker
-              </button>
-            `;
-          } else if (ev.stage === "TICKER") {
-            const remaining = ev.clients.filter(cl => !cl.drafted);
-            const round = Math.max(1, Math.ceil((ev.currentPick || 1) / 32));
-            const pickInRound = ((Math.max(1, ev.currentPick || 1) - 1) % 32) + 1;
-            bodyHtml = `
-              <div class="card" style="background:#131720;border-color:rgba(201,169,98,0.28);">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="eyebrow">STAGE 2 &middot; LIVE PICK TICKER</span>
-                  <span class="pill">RD ${round} &middot; PICK ${pickInRound}</span>
-                </div>
-                <div class="font-mono-num" style="font-size:18px;font-weight:700;color:#D4B876;margin-top:4px;">
-                  ${ev.currentPick === 0 ? "Round 1, Pick #1 On The Clock" : `Overall Pick #${ev.currentPick} Complete`}
-                </div>
-                ${ev.lastActionNote ? `<p style="margin:6px 0 0;font-size:12px;color:#F1F3F7;">${escapeHtml(ev.lastActionNote)}</p>` : ""}
-              </div>
-
-              <div class="card" style="background:#131720;">
-                <div class="eyebrow" style="margin-bottom:6px;">CLIENT DRAFT STATUS (${remaining.length} REMAINING)</div>
-                ${ev.clients.map(cl => `
-                  <div class="line" style="font-size:12.5px;">
-                    <span>${escapeHtml(cl.name)} (${cl.pos})</span>
-                    <strong class="font-mono-num" style="color:${cl.drafted ? "var(--status-good)" : "#D4B876"};">
-                      ${cl.drafted ? `#${cl.draftPick} ${cl.draftTeam}` : `Target ~#${cl.targetPick}`}
-                    </strong>
-                  </div>
-                `).join("")}
-              </div>
-
-              <div style="display:flex;flex-direction:column;gap:6px;">
-                <div class="eyebrow">RECENT SELECTIONS</div>
-                ${ev.tickerLog.length ? ev.tickerLog.slice(0, 6).map(item => `
-                  <div class="event-ticker-row ${item.isClient ? "highlight" : ""}">
-                    <div>
-                      <strong class="font-mono-num" style="color:#D4B876;">#${item.pick}</strong>
-                      <span style="margin-left:6px;color:#F1F3F7;font-weight:${item.isClient ? "700" : "500"};">${escapeHtml(item.team)}</span>
-                    </div>
-                    <span style="color:${item.isClient ? "var(--status-good)" : "#8F99AB"};">${escapeHtml(item.player)}</span>
-                  </div>
-                `).join("") : `<div style="font-size:12px;color:#8F99AB;">Draft clock ready. Advance pick-by-pick or jump to your next client.</div>`}
-              </div>
-            `;
-            footerHtml = `
-              <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;">
-                <button type="button" class="btn-action" onclick="draftAdvancePick(1)">Next Pick</button>
-                <button type="button" class="btn-action primary" onclick="draftJumpToNextClient()">Jump to Next Client</button>
-              </div>
-            `;
-          } else if (ev.stage === "INTERVENTION") {
-            const cl = ev.clients.find(x => x.id === ev.interventionClientId);
-            const isSlide = ev.currentPick > cl.projPick;
-            const lobbyOdds = Math.min(92, Math.max(40, Math.round(45 + state.reputation * 0.45)));
-            bodyHtml = `
-              <div class="card" style="background:#1A1F2B;border-color:rgba(201,169,98,0.45);">
-                <div class="eyebrow">STAGE 3 &middot; AGENT INTERVENTION</div>
-                <h3 style="margin:4px 0 6px;font-size:20px;color:#F1F3F7;">
-                  ${escapeHtml(cl.name)} (${cl.pos} &middot; ${cl.grade} OVR)
-                </h3>
-                <p style="margin:0;font-size:12.5px;color:#F1F3F7;line-height:1.45;">
-                  ${isSlide
-                    ? `Pick #${ev.currentPick} is on the clock—${escapeHtml(cl.name)} has slid past their projected #${cl.projPick} slot. Rival war rooms are asking questions.`
-                    : `Pick #${ev.currentPick} is entering ${escapeHtml(cl.name)}'s draft bubble (projected #${cl.projPick}). Make a strategic call from the war room.`}
-                </p>
-              </div>
-
-              <div class="card" style="background:#131720;display:flex;flex-direction:column;gap:8px;">
-                <button type="button" class="btn-action primary" style="width:100%;text-align:left;" onclick="draftIntervene('lobby')">
-                  <strong style="display:block;font-size:13px;">1. Lobby Needy GM (~${lobbyOdds}% success)</strong>
-                  <span style="display:block;font-size:11px;font-weight:500;opacity:0.85;">Leverage agency reputation to push a matching-need team to draft now (-2 Rep if rejected).</span>
-                </button>
-                <button type="button" class="btn-action" style="width:100%;text-align:left;" onclick="draftIntervene('leak')">
-                  <strong style="display:block;font-size:13px;color:#D4B876;">2. Leak Pro Day Metrics (50/50 Swing)</strong>
-                  <span style="display:block;font-size:11px;color:#8F99AB;">High-risk play: bump stock 10–15 picks or backfire (-6% Trust &amp; slide).</span>
-                </button>
-                <button type="button" class="btn-action" style="width:100%;text-align:left;" onclick="draftIntervene('patient')">
-                  <strong style="display:block;font-size:13px;">3. Stay Patient (No Risk)</strong>
-                  <span style="display:block;font-size:11px;color:#8F99AB;">Let the board come to you and preserve client trust (+2% Trust).</span>
-                </button>
-              </div>
-            `;
-            footerHtml = `
-              <div style="font-size:11.5px;color:#8F99AB;text-align:center;">Choose an intervention to resume the Draft Ticker.</div>
-            `;
-          } else {
-            const totalComm = ev.clients.reduce((s, cl) => s + (cl.commission || 0), 0);
-            bodyHtml = `
-              <div class="card" style="background:#131720;border-color:rgba(201,169,98,0.35);">
-                <div class="eyebrow">STAGE 4 &middot; DRAFT NIGHT RECAP</div>
-                <h3 style="margin:4px 0 4px;font-size:20px;">${ev.clients.length ? `${ev.clients.length} Client${ev.clients.length > 1 ? "s" : ""} Selected` : "No Draft-Eligible Clients"}</h3>
-                <p style="margin:0;font-size:12.5px;color:#8F99AB;">
-                  ${ev.clients.length ? `Total immediate Year-1 rookie commissions earned: <strong class="font-mono-num" style="color:var(--status-good);">+${fmtExact(totalComm)}</strong>` : "Sign draft-eligible prospects in Market before April 24 to participate in next year's war room."}
-                </p>
-              </div>
-              ${ev.clients.map(cl => `
-                <div class="card" style="background:#131720;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div>
-                      <span class="pill">RD ${cl.draftRound} &middot; PICK #${cl.draftPick}</span>
-                      <h3 style="margin:4px 0 2px;font-size:18px;">${escapeHtml(cl.name)} (${cl.pos})</h3>
-                      <small style="color:#8F99AB;">Drafted by <strong style="color:#F1F3F7;">${escapeHtml(cl.draftTeam)}</strong></small>
-                    </div>
-                    <div style="text-align:right;">
-                      <strong class="font-mono-num" style="color:#D4B876;font-size:15px;">${fmtMoney(cl.contractTotal)}</strong>
-                      <small style="display:block;font-size:10.5px;color:var(--status-good);">+${fmtExact(cl.commission)} Fee</small>
-                    </div>
-                  </div>
-                </div>
-              `).join("")}
-            `;
-            footerHtml = `
-              <button type="button" class="btn-action primary" style="width:100%;" onclick="draftFinalizeRecap()">
-                Continue
-              </button>
-            `;
+          const headerHtml=eventHeading("DPF DRAFT NIGHT",ev.title);
+          const board=ev.clients.map(cl=>`<div class="line"><span>${escapeHtml(cl.name)} · ${escapeHtml(cl.pos)}</span><strong>${cl.drafted?"#"+cl.draftPick+" · "+escapeHtml(cl.draftTeam):"Projected #"+cl.projPick}</strong></div>`).join("");
+          const nextTeam=getDpfTeams()[ev.currentPick%getDpfTeams().length];
+          const recent=ev.tickerLog.slice(0,5).map(item=>`<div class="event-ticker-row ${item.isClient?"highlight":""}"><strong>#${item.pick} · ${escapeHtml(item.team)}</strong><span>${escapeHtml(item.player)}</span></div>`).join("");
+          let bodyHtml="",footerHtml="";
+          if(ev.stage==="BOARD"){
+            bodyHtml=`<div class="card"><h3>Your draft class</h3>${board}</div>`+ev.clients.map(cl=>`<div class="card"><strong>${escapeHtml(cl.name)}</strong><div>Projected round ${cl.projRound} · Pick #${cl.projPick}</div><small>Teams showing interest: ${cl.interestedTeams.map(t=>escapeHtml(t.name)).join(", ")}</small><div>Preparation impact: ${Number(cl.evaluation?.adjustment)||0} picks</div></div>`).join("");
+            footerHtml=calendarButton("Start draft","draft-start");
+          }else if(ev.stage==="TICKER"){
+            bodyHtml=`<div class="card" style="border-color:var(--accent-gold);"><div class="eyebrow">ON THE CLOCK · ROUND ${Math.ceil((ev.currentPick+1)/32)}</div><h2 style="margin:4px 0;">#${ev.currentPick+1} · ${escapeHtml(nextTeam.name)}</h2><small>Team need: ${escapeHtml(nextTeam.need)}</small>${ev.lastActionNote?`<p>${escapeHtml(ev.lastActionNote)}</p>`:""}</div><div class="card"><h3>Your clients</h3>${board}</div><div class="eyebrow">RECENT PICKS</div>${recent}`;
+            footerHtml=calendarButton("Advance to your next client","draft-jump")+calendarButton("Next pick","draft-pick");
+          }else if(ev.stage==="INTERVENTION"){
+            const cl=ev.clients.find(x=>x.id===ev.interventionClientId);
+            const odds=Math.min(92,Math.max(40,Math.round(45+state.reputation*.45)));
+            bodyHtml=`<div class="card"><div class="eyebrow">WAR ROOM CALL · PICK #${ev.currentPick}</div><h2>${escapeHtml(cl.name)} is still available</h2><p>Projected #${cl.projPick}. Teams are evaluating the remaining prospects. ${escapeHtml(cl.interestedTeams[0]?.name||nextTeam.name)} has shown interest.</p></div>`+
+              calendarButton("Call interested GM","draft-lobby",false,`${odds}% chance to improve stock by up to 5 picks; rejection costs 2 reputation.`)+
+              calendarButton("Release workout footage","draft-leak",false,"50% chance to improve stock; a failed pitch can cost trust and draft position.")+
+              calendarButton("Reassure your client","draft-patient",false,"Preserve current draft stock; +2 trust.");
+          }else if(ev.stage==="SELECTION"){
+            const cl=ev.clients.find(x=>x.id===ev.revealedClientId);
+            const team=getDpfTeams().find(t=>t.name===cl.draftTeam);
+            const real=state.prospects.find(p=>p.id===cl.id);
+            const outcome=cl.draftPick<cl.projPick?"Ahead of projection":cl.draftPick>cl.projPick?"Later than projected":"Right on projection";
+            bodyHtml=`<div class="card" style="text-align:center;border-color:var(--accent-gold);padding:22px 12px;"><div class="eyebrow">THE PICK IS IN</div>${team?.logo?`<img src="${escapeHtml(team.logo)}" alt="" style="width:82px;height:82px;object-fit:contain;margin:12px auto;">`:""}<h2 style="font-size:34px;margin:8px 0;">#${cl.draftPick}</h2><h3>${escapeHtml(cl.draftTeam)} select</h3><h2>${escapeHtml(cl.name)}</h2><p>${escapeHtml(cl.pos)} · Round ${cl.draftRound} · ${outcome}</p><div class="line"><span>Rookie contract</span><strong>${fmtMoney(cl.contractTotal)}</strong></div><div class="line"><span>Upfront agency fee</span><strong>${fmtExact(cl.commission)}</strong></div></div><div class="card"><strong>${escapeHtml(cl.name)}:</strong><p>${cl.draftPick<=cl.projPick?"We did it. I’m ready to get to work.":"That was a long wait. I’m ready to prove them wrong."}</p>${real? `<small>Team role: ${escapeHtml(getProDepthRole(team||nextTeam,real).short)}</small>`:""}</div>`;
+            footerHtml=calendarButton(ev.clients.every(x=>x.drafted)?"View draft recap":"Back to the draft","draft-next");
+          }else{
+            bodyHtml=`<div class="card"><h2>${ev.clients.length} clients selected</h2><div class="line"><span>Upfront commission</span><strong>${fmtExact(ev.clients.reduce((n,c)=>n+(c.commission||0),0))}</strong></div>${board}</div>`;
+            footerHtml=calendarButton("Complete draft night","draft-finish");
           }
-
-          return { headerHtml, bodyHtml, footerHtml };
+          return {headerHtml,bodyHtml,footerHtml};
         }
       },
 
@@ -6327,187 +6189,21 @@
           };
         },
         render(ev) {
-          const headerHtml = `
-            <div class="event-modal-badges">
-              <span class="pill">FA OPENING BELL</span>
-              <span class="font-mono-num" style="font-size:11px;color:#8F99AB;">${escapeHtml(getDateString())}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-              <h2 id="eventModalTitle" style="margin:0;font-family:'Oswald',sans-serif;font-size:22px;color:#F1F3F7;">${escapeHtml(ev.title)}</h2>
-              <span class="font-mono-num" style="font-size:12px;color:#D4B876;">${fmtExact(state.capital)} &middot; ${state.reputation} Rep</span>
-            </div>
-          `;
-
-          if (ev.stage === "NEGOTIATE") {
-            const cl = ev.clients[ev.activeIdx];
-            const realClient = state.prospects.find(p => p.id === cl.id);
-            const curTrust = realClient ? realClient.trust : cl.trustAtStart;
-            const activeOffers = cl.offers.map((o, idx) => Object.assign({ idx }, o)).filter(o => !o.withdrawn);
-            const selected = cl.offers[cl.selectedOfferIdx] && !cl.offers[cl.selectedOfferIdx].withdrawn
-              ? cl.offers[cl.selectedOfferIdx]
-              : (activeOffers[0] ? cl.offers[activeOffers[0].idx] : null);
-            const selectedIdx = selected ? cl.offers.indexOf(selected) : -1;
-
-            // Compute visible walk-away risk for Pit Teams
-            const leadOffer = activeOffers.length > 0
-              ? activeOffers.reduce((best, o) => (o.totalValue > best.totalValue ? o : best), activeOffers[0])
-              : null;
-            const pitRisk = leadOffer
-              ? Math.min(75, Math.max(15, (leadOffer.capSpace < (leadOffer.aav / 1000000) * 1.6 ? 28 : 16) + leadOffer.pushedCount * 22))
-              : 0;
-
-            const poachRisk = curTrust < 45;
-
-            const bodyHtml = `
-              <div class="card" style="background:#131720;border-color:rgba(201,169,98,0.28);">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="eyebrow">FREE AGENT ${ev.activeIdx + 1} OF ${ev.clients.length}</span>
-                  <span class="pill">Trust ${curTrust}%</span>
-                </div>
-                <h3 style="margin:4px 0 2px;font-size:20px;">${escapeHtml(cl.name)} (${cl.pos} &middot; ${cl.grade} OVR)</h3>
-                <small style="color:#8F99AB;">Age ${cl.age} &middot; Fee ${cl.agentFee}% &middot; ${activeOffers.length} active offer${activeOffers.length === 1 ? "" : "s"}</small>
-                ${cl.lastNote ? `<p style="margin:6px 0 0;font-size:12px;color:#D4B876;">${escapeHtml(cl.lastNote)}</p>` : ""}
-                ${renderClientPrioritiesHtml(realClient || cl)}
-              </div>
-
-              ${poachRisk ? `
-                <div class="card" style="background:#1A1F2B;border-color:rgba(201,169,98,0.35);">
-                  <span class="pill">LOW CLIENT TRUST</span>
-                  <p style="margin:7px 0 0;font-size:12px;line-height:1.45;">${escapeHtml(cl.name)} remains represented by your agency. Low trust may make negotiations and cooperation harder; rival agencies cannot take signed clients.</p>
-                </div>
-              ` : ""}
-
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <div class="eyebrow">DPF CLUB OFFERS (TAP TO SELECT)</div>
-                ${cl.offers.map((o, idx) => {
-                  const isSel = idx === selectedIdx && !o.withdrawn;
-                  return `
-                    <div class="card" onclick="${o.withdrawn ? "" : `faSelectOffer(${idx})`}" style="background:${isSel ? "#1A1F2B" : "#131720"};border-color:${o.withdrawn ? "rgba(255,255,255,0.05)" : (isSel ? "rgba(201,169,98,0.65)" : "rgba(255,255,255,0.08)")};opacity:${o.withdrawn ? "0.45" : "1"};cursor:${o.withdrawn ? "default" : "pointer"};display:flex;flex-direction:column;gap:6px;">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                        <div>
-                          <strong style="font-size:14.5px;color:#F1F3F7;">${escapeHtml(o.teamName)}</strong>
-                          <small style="display:block;color:#8F99AB;">${o.years} yr &middot; ${fmtMoney(o.aav)}/yr</small>
-                        </div>
-                        <span class="pill" style="${o.withdrawn ? "background:rgba(248,113,113,0.14);color:var(--status-bad);" : ""}">
-                          ${o.withdrawn ? "Withdrawn" : o.capFitLabel}
-                        </span>
-                      </div>
-                      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">
-                        <span class="tag-muted">${escapeHtml(o.depthRole || "Starter")}</span>
-                        <span class="tag-muted" style="color:${(o.fitScore || 80) >= 88 ? "var(--status-good)" : "#E2C98A"};">${escapeHtml(o.schemeName || "Pro-Style")} &middot; ${o.fitScore || 82}% Fit</span>
-                        <span class="tag-muted" style="color:#E2C98A;">${escapeHtml(o.teamTier || o.contenderLabel || "Playoff Hunt")} &middot; ${o.teamPower || 86} PWR (${escapeHtml(o.teamRecord || "9-8")})</span>
-                        <span class="tag-muted">${escapeHtml(o.marketTier || "Major Market")}</span>
-                      </div>
-                      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid rgba(255,255,255,0.07);padding-top:6px;font-size:11.5px;">
-                        <div><span style="display:block;color:#8F99AB;font-size:10px;">TOTAL</span><strong class="font-mono-num">${fmtMoney(o.totalValue)}</strong></div>
-                        <div><span style="display:block;color:#8F99AB;font-size:10px;">GUARANTEED</span><strong class="font-mono-num">${fmtMoney(o.guaranteed)}</strong></div>
-                        <div><span style="display:block;color:#8F99AB;font-size:10px;">AGENT FEE</span><strong class="font-mono-num" style="color:var(--status-good);">+${fmtExact(o.commission)}</strong></div>
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <button type="button" class="btn-action sm" ${activeOffers.length < 2 ? "disabled" : ""} onclick="faPitTeams()">
-                  Pit Teams (+8–15% &middot; ${pitRisk}% risk)
-                </button>
-                <button type="button" class="btn-action sm" ${!selected || cl.securityUsed ? "disabled" : ""} onclick="faPushSecurity()">
-                  ${cl.securityUsed ? "Security Pushed" : "Push Guarantees (+10% Trust)"}
-                </button>
-              </div>
-            `;
-
-            const footerHtml = selected ? `
-              <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;">
-                <button type="button" class="btn-action" onclick="faSkipClient()">Test Market Later</button>
-                <button type="button" class="btn-action primary" onclick="faAcceptOffer(${selectedIdx})">
-                  Accept &amp; Sign (${escapeHtml(selected.teamCode)})
-                </button>
-              </div>
-            ` : `
-              <button type="button" class="btn-action primary" style="width:100%;" onclick="faSkipClient()">
-                All Offers Lost &middot; Test Open Market Later
-              </button>
-            `;
-
-            return { headerHtml, bodyHtml, footerHtml };
+          const headerHtml=eventHeading("FREE AGENCY",ev.title);
+          if(ev.stage!=="NEGOTIATE"){
+            const signed=ev.clients.filter(c=>c.status==="SIGNED");
+            return {headerHtml,bodyHtml:`<div class="card"><h2>${signed.length} contracts signed</h2><div class="line"><span>Upfront commissions</span><strong>${fmtExact(ev.totalCommission)}</strong></div>${ev.clients.map(c=>`<div class="line"><span>${escapeHtml(c.name)}</span><strong>${c.signedOffer?escapeHtml(c.signedOffer.teamName)+" · "+fmtMoney(c.signedOffer.totalValue):"Still available"}</strong></div>${c.signedOffer&&c.lastNote?`<small>${escapeHtml(c.lastNote)}</small>`:""}`).join("")}</div>`,footerHtml:calendarButton("Return to HQ","fa-finish")};
           }
-
-          // RECAP stage
-          const signedList = ev.clients.filter(cl => cl.status === "SIGNED");
-          const openList = ev.clients.filter(cl => cl.status === "OPEN_MARKET");
-          const poachedList = ev.clients.filter(cl => cl.status === "POACHED");
-
-          const bodyHtml = ev.clients.length === 0 ? `
-            <div class="card" style="background:#131720;border-color:rgba(201,169,98,0.28);">
-              <div class="eyebrow">MARCH 10 LEAGUE BRIEFING</div>
-              <p style="margin:6px 0 0;font-size:12.5px;color:#8F99AB;line-height:1.45;">
-                Free Agency has officially opened across all 32 DPF franchises. You have no unsigned Pro free agents right now—sign veteran FAs in Market to negotiate deals.
-              </p>
-            </div>
-            <div class="card" style="background:#131720;">
-              <div class="eyebrow" style="margin-bottom:6px;">TOP CAP-SPACE BUYERS</div>
-              ${ev.capRich.map(t => `
-                <div class="line">
-                  <span>${escapeHtml(t.name)} (${escapeHtml(t.need)})</span>
-                  <strong class="font-mono-num" style="color:#D4B876;">$${t.capSpace.toFixed(1)}M</strong>
-                </div>
-              `).join("")}
-            </div>
-          ` : `
-            <div class="card" style="background:#131720;border-color:rgba(201,169,98,0.35);">
-              <div class="eyebrow">MARCH 10 SIGNING RECAP</div>
-              <h3 style="margin:4px 0 4px;font-size:20px;">${signedList.length} Contract${signedList.length === 1 ? "" : "s"} Executed</h3>
-              <p style="margin:0;font-size:12.5px;color:#8F99AB;">
-                Total Opening Bell commissions earned: <strong class="font-mono-num" style="color:var(--status-good);">+${fmtExact(ev.totalCommission)}</strong>
-              </p>
-            </div>
-
-            ${signedList.map(cl => `
-              <div class="card" style="background:#131720;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div>
-                    <span class="pill">SIGNED</span>
-                    <h3 style="margin:4px 0 2px;font-size:17px;">${escapeHtml(cl.name)} (${cl.pos})</h3>
-                    <small style="color:#8F99AB;">${escapeHtml(cl.signedOffer.teamName)} &middot; ${cl.signedOffer.years} yr</small>
-                  </div>
-                  <div style="text-align:right;">
-                    <strong class="font-mono-num" style="color:#D4B876;">${fmtMoney(cl.signedOffer.totalValue)}</strong>
-                    <small style="display:block;color:var(--status-good);font-size:10.5px;">+${fmtExact(cl.signedOffer.commission)} Fee</small>
-                  </div>
-                </div>
-              </div>
-            `).join("")}
-
-            ${openList.map(cl => `
-              <div class="card" style="background:#131720;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div>
-                    <span class="pill">OPEN MARKET</span>
-                    <strong style="display:block;margin-top:4px;">${escapeHtml(cl.name)} (${cl.pos})</strong>
-                    <small style="color:#8F99AB;">Remains available in Clients &rarr; Negotiations</small>
-                  </div>
-                </div>
-              </div>
-            `).join("")}
-
-            ${poachedList.map(cl => `
-              <div class="card" style="background:#1A1F2B;border-color:rgba(248,113,113,0.4);">
-                <span class="pill" style="background:rgba(248,113,113,0.14);color:var(--status-bad);">LEFT AGENCY</span>
-                <strong style="display:block;margin-top:4px;color:#F1F3F7;">${escapeHtml(cl.name)} (${cl.pos})</strong>
-                <small style="color:var(--status-bad);">Representation ended.</small>
-              </div>
-            `).join("")}
-          `;
-
-          const footerHtml = `
-            <button type="button" class="btn-action primary" style="width:100%;" onclick="faFinalizeRecap()">
-              Continue
-            </button>
-          `;
-
-          return { headerHtml, bodyHtml, footerHtml };
+          const cl=ev.clients[ev.activeIdx], real=state.prospects.find(p=>p.id===cl.id)||cl;
+          const active=cl.offers.filter(o=>!o.withdrawn);
+          const selected=cl.offers[cl.selectedOfferIdx]&&!cl.offers[cl.selectedOfferIdx].withdrawn?cl.offers[cl.selectedOfferIdx]:null;
+          const priority=getClientPriorities(real).topLabel;
+          const quote={"Winning":"I want a team that can compete for a championship.","Money":"I want the strongest financial package, especially guaranteed money.","Location / Market":faMarketPreference(real)==="large"?"I want a big media market with more opportunities.":"I want a quieter regional market where I can settle down.","Scheme & Role":"I want a real role and a scheme I can thrive in."}[priority]||"Find the right fit for my career.";
+          const remaining=Math.max(0,3-(cl.callsUsed||0));
+          const bodyHtml=`<div class="card"><div class="eyebrow">CLIENT ${ev.activeIdx+1} OF ${ev.clients.length} · ${remaining} NEGOTIATION CALLS LEFT</div><h2>${escapeHtml(cl.name)} · ${escapeHtml(cl.pos)}</h2><p>“${escapeHtml(quote)}”</p><small>Trust ${real.trust??cl.trustAtStart}% · ${active.length} live offers</small>${cl.lastNote?`<p style="color:var(--accent-gold);">${escapeHtml(cl.lastNote)}</p>`:""}</div>`+
+            cl.offers.map((o,i)=>`<div class="card" style="border-color:${i===cl.selectedOfferIdx&&!o.withdrawn?"var(--accent-gold)":"var(--line-subtle)"};opacity:${o.withdrawn?.55:1};"><div class="row"><strong>${escapeHtml(o.teamName)}</strong></div><h3 style="margin:5px 0;">${o.years} years · ${fmtMoney(o.totalValue)}</h3><div class="line"><span>Per year</span><strong>${fmtMoney(o.aav)}</strong></div><div class="line"><span>Guaranteed</span><strong>${fmtMoney(o.guaranteed)}</strong></div><small>${escapeHtml(o.depthRole)} · ${o.fitScore}% fit · ${escapeHtml(o.teamTier)} · ${escapeHtml(o.marketTier)}</small><div class="line"><span>Client fit</span><strong>${faClientFit(real,o,cl.offers)}/100</strong></div>${o.withdrawn?"<small>Offer withdrawn</small>":calendarButton(i===cl.selectedOfferIdx?"Selected":"Select offer","fa-select-"+i,i===cl.selectedOfferIdx)}</div>`).join("")+
+            (selected&&remaining?`<div class="card"><h3>Counter ${escapeHtml(selected.teamName)}</h3>${calendarButton("Ask for +10% annual salary","fa-money",false,`${faCounterRisk(selected,cl,"money")}% chance club withdraws; cap limits apply.`)}${calendarButton("Ask for +12 points guaranteed","fa-security",false,`${faCounterRisk(selected,cl,"security")}% withdrawal risk; annual salary −4% if accepted.`)}</div>`:"");
+          return {headerHtml,bodyHtml,footerHtml:(selected?calendarButton("Sign with "+selected.teamName,"fa-sign",false,"Client trust changes based on offer fit. " + fmtExact(Math.round(selected.commission*.4))+" upfront agency fee."):"")+calendarButton("Keep testing the market","fa-skip")};
         }
       },
 
@@ -7086,6 +6782,20 @@
         if (action==="next" && ev.athletes[ev.activeIdx]?.result) {ev.activeIdx++;saveState();openEventModal();}
         else if (action==="finish" && ev.activeIdx>=ev.athletes.length) completeGenericEvent();
         else if (resolveCombineWorkout(action)) openEventModal();
+      } else if(ev.type==="DRAFT"){
+        if(action==="draft-start")draftStartTicker();
+        else if(action==="draft-pick")draftAdvancePick(1);
+        else if(action==="draft-jump")draftJumpToNextClient();
+        else if(["draft-lobby","draft-leak","draft-patient"].includes(action))draftIntervene(action.slice(6));
+        else if(action==="draft-next"&&ev.stage==="SELECTION"){ev.stage=ev.clients.every(c=>c.drafted)?"RECAP":"TICKER";saveState();openEventModal();}
+        else if(action==="draft-finish")draftFinalizeRecap();
+      } else if(ev.type==="FREE_AGENCY"){
+        if(/^fa-select-\d+$/.test(action))faSelectOffer(Number(action.slice(10)));
+        else if(action==="fa-money")faCounter("money");
+        else if(action==="fa-security")faCounter("security");
+        else if(action==="fa-sign")faAcceptOffer(ev.clients[ev.activeIdx]?.selectedOfferIdx);
+        else if(action==="fa-skip")faSkipClient();
+        else if(action==="fa-finish")faFinalizeRecap();
       } else if (["GAME_WEEK","YEAR_START"].includes(ev.type)) {
         if (action==="finish" || (ev.type==="YEAR_START" && action==="market")) {
           completeGenericEvent();
@@ -7161,6 +6871,7 @@
       const footer = document.getElementById("eventModalFooter");
       body.innerHTML = (state.pendingEvent.weeklyRecap ? renderWeekRecap(state.pendingEvent.weeklyRecap, 0) : "") + view.bodyHtml;
       footer.innerHTML = view.footerHtml;
+      body.scrollTop=0;
       body.onclick = handleCalendarEventClick;
       footer.onclick = handleCalendarEventClick;
       document.getElementById("eventModal").classList.add("open");
@@ -7183,7 +6894,7 @@
     }
 
     function draftStartTicker() {
-      if (!state.pendingEvent || state.pendingEvent.type !== "DRAFT") return;
+      if (!state.pendingEvent || state.pendingEvent.type !== "DRAFT" || state.pendingEvent.stage !== "BOARD") return;
       state.pendingEvent.stage = "TICKER";
       saveState();
       openEventModal();
@@ -7213,83 +6924,34 @@
     }
 
     function draftAdvancePick(count = 1) {
-      const ev = state.pendingEvent;
-      if (!ev || ev.type !== "DRAFT" || ev.stage !== "TICKER") return;
-
-      for (let i = 0; i < count; i++) {
-        const remaining = ev.clients.filter(cl => !cl.drafted);
-        if (!remaining.length || ev.currentPick >= ev.maxPicks) {
-          remaining.forEach((cl, idx) => {
-            const fallbackPick = Math.max(1, ev.maxPicks - remaining.length + idx + 1);
-            const team = cl.interestedTeams[0] || getDpfTeams()[idx % getDpfTeams().length];
-            assignDraftedClient(cl, team, fallbackPick);
-          });
-          ev.stage = "RECAP";
-          saveState();
-          openEventModal();
-          return;
+      const ev=state.pendingEvent;
+      if(ev?.type!=="DRAFT"||ev.stage!=="TICKER") return;
+      for(let i=0;i<count;i++){
+        const remaining=ev.clients.filter(cl=>!cl.drafted).sort((a,b)=>a.targetPick-b.targetPick);
+        if(!remaining.length||ev.currentPick>=ev.maxPicks){ev.stage="RECAP";break;}
+        const pick=++ev.currentPick;
+        const team=getDpfTeams()[(pick-1)%getDpfTeams().length];
+        const reserve=ev.maxPicks-pick+1<=remaining.length;
+        const bubble=remaining.find(cl=>!cl.intervened && pick>=Math.max(1,Math.min(cl.projPick,cl.targetPick)-2));
+        if(bubble&&!reserve){
+          ev.tickerLog.unshift({pick,team:team.name,player:`${["QB","WR","OT","EDGE","DB"][pick%5]} Prospect #${pick}`,isClient:false});
+          ev.interventionClientId=bubble.id;ev.stage="INTERVENTION";break;
         }
-
-        ev.currentPick++;
-        const pick = ev.currentPick;
-        const team = getDpfTeams()[(pick - 1) % getDpfTeams().length];
-
-        // Check if any client is ready to be drafted at this pick
-        const readyClient = remaining.find(cl => pick >= cl.targetPick);
-        if (readyClient) {
-          const bestTeam = readyClient.interestedTeams.find(t => t.needMatch) || readyClient.interestedTeams[0] || team;
-          assignDraftedClient(readyClient, bestTeam, pick);
-          if (ev.clients.every(cl => cl.drafted)) {
-            ev.stage = "RECAP";
-            saveState();
-            openEventModal();
-            return;
-          }
-          continue;
+        const ready=remaining.find(cl=>pick>=cl.targetPick && (String(team.need).split(/[^A-Z]+/).includes(cl.pos)||pick>=cl.targetPick+3)) || (reserve?remaining[0]:null);
+        if(ready){
+          assignDraftedClient(ready,team,pick);
+          ev.revealedClientId=ready.id;ev.stage="SELECTION";break;
         }
-
-        // Check if a client enters bubble or slides past projected slot -> pause for Agent Intervention
-        const bubbleClient = remaining.find(cl => !cl.intervened && (pick >= cl.projPick - 2 || pick > cl.projPick));
-        if (bubbleClient) {
-          ev.tickerLog.unshift({
-            pick,
-            team: team.name,
-            player: `${["QB", "WR", "OT", "EDGE", "DB"][pick % 5]} Prospect #${pick}`,
-            isClient: false
-          });
-          ev.interventionClientId = bubbleClient.id;
-          ev.stage = "INTERVENTION";
-          saveState();
-          openEventModal();
-          return;
-        }
-
-        ev.tickerLog.unshift({
-          pick,
-          team: team.name,
-          player: `${["QB", "WR", "OT", "EDGE", "DB"][pick % 5]} Prospect #${pick}`,
-          isClient: false
-        });
+        ev.tickerLog.unshift({pick,team:team.name,player:`${["QB","WR","OT","EDGE","DB"][pick%5]} Prospect #${pick}`,isClient:false});
       }
-
-      saveState();
-      openEventModal();
+      saveState();openEventModal();
     }
 
-    function draftJumpToNextClient() {
-      const ev = state.pendingEvent;
-      if (!ev || ev.type !== "DRAFT" || ev.stage !== "TICKER") return;
-      while (ev.stage === "TICKER" && ev.currentPick < ev.maxPicks && ev.clients.some(cl => !cl.drafted)) {
-        const beforeDrafted = ev.clients.filter(cl => cl.drafted).length;
-        draftAdvancePick(1);
-        const afterDrafted = ev.clients.filter(cl => cl.drafted).length;
-        if (ev.stage !== "TICKER" || afterDrafted > beforeDrafted) break;
-      }
-    }
+    function draftJumpToNextClient() { draftAdvancePick(96); }
 
     function draftIntervene(choice) {
       const ev = state.pendingEvent;
-      if (!ev || ev.type !== "DRAFT") return;
+      if (!ev || ev.type !== "DRAFT" || ev.stage !== "INTERVENTION" || !["lobby","leak","patient"].includes(choice)) return;
       const cl = ev.clients.find(x => x.id === ev.interventionClientId);
       if (!cl) { ev.stage = "TICKER"; openEventModal(); return; }
       cl.intervened = true;
@@ -7335,9 +6997,9 @@
 
     function draftFinalizeRecap() {
       const ev = state.pendingEvent;
-      if (!ev || ev.type !== "DRAFT") { closeEventModal(); return; }
+      if (!ev || ev.type !== "DRAFT" || ev.stage !== "RECAP") return;
 
-      ev.clients.forEach(cl => {
+      ev.clients.filter(cl=>cl.drafted && cl.draftPick).forEach(cl => {
         const c = state.prospects.find(p => p.id === cl.id);
         if (!c) return;
         const contract = getRookieContractForPick(cl.draftPick);
@@ -7412,7 +7074,15 @@
       }).sort((a, b) => b.score - a.score);
 
       const count = c.grade >= 85 ? 3 : 2;
-      return ranked.slice(0, count).map((entry, idx) => {
+      const chosen=[ranked[0]];
+      const others=ranked.filter(e=>!chosen.includes(e));
+      const roleContender=[...others].sort((a,b)=>(b.team.prestige*2+(b.needMatch?20:0))-(a.team.prestige*2+(a.needMatch?20:0)))[0];
+      if(roleContender)chosen.push(roleContender);
+      if(count===3){
+        const marketChoice=others.filter(e=>!chosen.includes(e)).sort((a,b)=>faMarketFit(c,{marketTier:TEAM_MARKETS[teamBalanceKey(b.team)]||"Regional"})-faMarketFit(c,{marketTier:TEAM_MARKETS[teamBalanceKey(a.team)]||"Regional"})||b.score-a.score)[0];
+        if(marketChoice)chosen.push(marketChoice);
+      }
+      return chosen.map((entry, idx) => {
         const t = entry.team;
         const years = c.age >= 31 ? 2 : (idx === 0 ? 4 : 3);
         const maxAav = Math.round(t.capSpace * 1000000 * 0.72);
@@ -7459,6 +7129,49 @@
       });
     }
 
+    function faMarketPreference(c){
+      const key=String(c.id||c.name||"client");
+      return [...key].reduce((n,ch)=>n+ch.charCodeAt(0),0)%2===0?"large":"regional";
+    }
+    function faMarketFit(c,o){
+      const large=/tier-1|prime|major|entertainment/i.test(o.marketTier||"");
+      return (faMarketPreference(c)==="large")===large?95:50;
+    }
+    function faClientFit(c,o,offers) {
+      const p=getClientPriorities(c);
+      const money=100*(.6*o.guaranteed/Math.max(1,...offers.map(x=>x.guaranteed))+.4*o.aav/Math.max(1,...offers.map(x=>x.aav)));
+      const win=Math.min(100,Math.max(0,(Number(o.teamPower)||80)*2-90));
+      const role=Math.min(100,(Number(o.fitScore)||75)*.65+(/starter/i.test(o.depthRole||"")?35:18));
+      const market=faMarketFit(c,o);
+      return Math.round((money*p.money+win*p.winning+role*p.role+market*p.location)/Math.max(1,p.money+p.winning+p.role+p.location));
+    }
+
+    function faCounterRisk(o,cl,kind){
+      return Math.min(85,18+(cl.callsUsed||0)*16+(o.pushedCount||0)*12+(o.aav>=o.capSpace*720000*.90&&kind==="money"?22:0));
+    }
+
+    function faCounter(kind){
+      const ev=state.pendingEvent;
+      if(ev?.type!=="FREE_AGENCY"||ev.stage!=="NEGOTIATE"||!["money","security"].includes(kind))return;
+      const cl=ev.clients[ev.activeIdx],o=cl.offers[cl.selectedOfferIdx];
+      if(!o||o.withdrawn||(cl.callsUsed||0)>=3)return;
+      const risk=faCounterRisk(o,cl,kind);
+      cl.callsUsed=(cl.callsUsed||0)+1;
+      o.pushedCount=(o.pushedCount||0)+1;
+      if(Math.random()*100<risk){
+        o.withdrawn=true;cl.selectedOfferIdx=cl.offers.findIndex(x=>!x.withdrawn);
+        cl.lastNote=o.teamName+": We’re pulling our offer.";
+      }else{
+        const oldAav=o.aav,oldGtd=o.gtdPct;
+        if(kind==="money")o.aav=Math.min(Math.round(o.capSpace*720000),Math.round(o.aav*1.10/50000)*50000);
+        else {o.aav=Math.round(o.aav*.96/50000)*50000;o.gtdPct=Math.min(95,o.gtdPct+12);}
+        o.totalValue=o.aav*o.years;o.guaranteed=Math.round(o.totalValue*o.gtdPct/100);
+        o.commission=Math.round(o.aav*getProContractFeePct(state.prospects.find(p=>p.id===cl.id))/100);
+        cl.lastNote=o.teamName+(o.aav===oldAav&&o.gtdPct===oldGtd?": We’re at our limit. Original terms stand.":": Revised offer — "+fmtMoney(o.totalValue)+", "+fmtMoney(o.guaranteed)+" guaranteed.");
+      }
+      saveState();openEventModal();
+    }
+
     function faSelectOffer(idx) {
       const ev = state.pendingEvent;
       if (!ev || ev.type !== "FREE_AGENCY" || ev.stage !== "NEGOTIATE") return;
@@ -7469,63 +7182,15 @@
       openEventModal();
     }
 
-    function faPitTeams() {
-      const ev = state.pendingEvent;
-      if (!ev || ev.type !== "FREE_AGENCY" || ev.stage !== "NEGOTIATE") return;
-      const cl = ev.clients[ev.activeIdx];
-      const activeOffers = cl.offers.filter(o => !o.withdrawn);
-      if (activeOffers.length < 2) return;
-
-      const lead = activeOffers.reduce((best, o) => (o.totalValue > best.totalValue ? o : best), activeOffers[0]);
-      const leadIdx = cl.offers.indexOf(lead);
-      const walkRisk = Math.min(75, Math.max(15, (lead.capSpace < (lead.aav / 1000000) * 1.6 ? 28 : 16) + lead.pushedCount * 22));
-
-      if (Math.random() * 100 < walkRisk) {
-        lead.withdrawn = true;
-        cl.lastNote = `${lead.teamName} walked away and withdrew their offer!`;
-        const nextActive = cl.offers.findIndex(o => !o.withdrawn);
-        if (nextActive >= 0) cl.selectedOfferIdx = nextActive;
-      } else {
-        const bump = 1.08 + Math.random() * 0.07;
-        lead.aav = Math.round((lead.aav * bump) / 50000) * 50000;
-        lead.totalValue = lead.aav * lead.years;
-        lead.guaranteed = Math.round(lead.totalValue * (lead.gtdPct / 100));
-        lead.commission = Math.round(lead.aav * (getProContractFeePct(state.prospects.find(p=>p.id===cl.id)) / 100));
-        lead.pushedCount += 1;
-        cl.selectedOfferIdx = leadIdx;
-        cl.lastNote = `${lead.teamName} raised their bid to ${fmtMoney(lead.totalValue)} (${fmtMoney(lead.guaranteed)} gtd)!`;
-      }
-      saveState();
-      openEventModal();
-    }
-
-    function faPushSecurity() {
-      const ev = state.pendingEvent;
-      if (!ev || ev.type !== "FREE_AGENCY" || ev.stage !== "NEGOTIATE") return;
-      const cl = ev.clients[ev.activeIdx];
-      if (!cl || cl.securityUsed) return;
-      const o = cl.offers[cl.selectedOfferIdx];
-      if (!o || o.withdrawn) return;
-
-      o.aav = Math.round((o.aav * 0.96) / 50000) * 50000;
-      o.totalValue = o.aav * o.years;
-      o.gtdPct = Math.min(90, o.gtdPct + 12);
-      o.guaranteed = Math.round(o.totalValue * (o.gtdPct / 100));
-      o.commission = Math.round(o.aav * (getProContractFeePct(state.prospects.find(p=>p.id===cl.id)) / 100));
-      cl.securityUsed = true;
-
-      const realClient = state.prospects.find(p => p.id === cl.id);
-      if (realClient) realClient.trust = Math.min(100, realClient.trust + 10);
-      cl.lastNote = `Shifted ${o.teamName} deal to ${o.gtdPct}% guaranteed (${fmtMoney(o.guaranteed)}) · +10% Client Trust.`;
-      saveState();
-      openEventModal();
-    }
+    function faPitTeams() { faCounter("money"); }
+    function faPushSecurity() { faCounter("security"); }
 
     function faRetainClient() {
       const ev = state.pendingEvent;
       if (!ev || ev.type !== "FREE_AGENCY" || ev.stage !== "NEGOTIATE") return;
       if (state.capital < 1500) return;
       const cl = ev.clients[ev.activeIdx];
+      if(cl.retained)return;
       const realClient = state.prospects.find(p => p.id === cl.id);
       state.capital -= 1500;
       state.transactions.unshift({
@@ -7556,15 +7221,19 @@
       if (!ev || ev.type !== "FREE_AGENCY" || ev.stage !== "NEGOTIATE") return;
       const cl = ev.clients[ev.activeIdx];
       const o = cl.offers[offerIdx];
-      if (!o || o.withdrawn) return;
+      if (!o || o.withdrawn || cl.status !== "PENDING") return;
 
       const realClient = state.prospects.find(p => p.id === cl.id);
+      if (!realClient || !realClient.signed) return;
       if (realClient) {
         realClient.team = o.teamName;
         realClient.salary = o.aav;
         realClient.guaranteed = o.guaranteed;
         realClient.contractYears = o.years;
-        realClient.trust = Math.min(100, realClient.trust + 10);
+        const fit=faClientFit(realClient,o,cl.offers);
+        const trustChange=fit>=85?10:fit>=75?4:fit>=65?-2:-8;
+        realClient.trust=Math.max(0,Math.min(100,realClient.trust+trustChange));
+        cl.lastNote="Client fit "+fit+"/100 · Trust "+(trustChange>=0?"+":"")+trustChange;
       }
 
       const split = splitProContractCommission(realClient, o.commission);
@@ -7595,7 +7264,7 @@
 
     function faFinalizeRecap() {
       const ev = state.pendingEvent;
-      if (!ev || ev.type !== "FREE_AGENCY") { closeEventModal(); return; }
+      if (!ev || ev.type !== "FREE_AGENCY" || ev.stage !== "RECAP") return;
 
       const signed = ev.clients.filter(cl => cl.status === "SIGNED");
       const open = ev.clients.filter(cl => cl.status === "OPEN_MARKET");
