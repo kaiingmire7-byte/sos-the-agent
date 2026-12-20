@@ -2316,6 +2316,12 @@
 
 
     /* Founding DPF guide — existing Agent palette, local approved artwork. */
+    /* The guide is a full-height screen with its own scroll area, not a scrolling header. */
+    .drawer-sheet.dpf-guide-open{box-sizing:border-box;height:100dvh;max-height:100dvh;border-radius:0;overflow:hidden;padding:12px 15px max(12px,env(safe-area-inset-bottom));gap:8px}
+    .drawer-sheet.dpf-guide-open::before{display:none}
+    .dpf-guide-top{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line-subtle)}
+    .dpf-guide-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:11px;padding:2px 0 14px;scrollbar-width:thin}
+    .dpf-guide-body>*{flex-shrink:0}
     .dpf-guide-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .dpf-guide-header h2{margin:3px 0;font-family:Oswald,sans-serif;font-size:23px;line-height:1.2}
     .dpf-guide-header button{flex-shrink:0}
@@ -2325,7 +2331,7 @@
     .dpf-profile-hero h2,.dpf-intro-card h2{margin:0;font:600 27px/1.15 Oswald,sans-serif;color:var(--text-primary)}
     .dpf-profile-hero p,.dpf-intro-card p,.dpf-copy p{margin:0;color:var(--text-secondary);font-size:14px;line-height:1.55}
     .dpf-profile-hero button,.dpf-intro-card button{width:100%}
-    .dpf-league-logo{width:180px;height:100px;object-fit:contain}
+    .dpf-league-logo{display:block;width:160px;max-width:100%;height:88px;object-fit:contain;flex:0 0 auto}
     .dpf-profile-logo{width:120px;height:120px;object-fit:contain}
     .dpf-intro-art{width:150px;height:140px;object-fit:contain}
     .dpf-copy h3{margin:4px 0 8px;font-size:18px;font-family:Oswald,sans-serif}
@@ -9042,12 +9048,16 @@ function renderSpotlightHtml() {
        ACTIONS & INTERACTIVE DRAWERS
        ========================================================================== */
     function openDrawer(html) {
-      document.getElementById("drawer-content").innerHTML = html;
+      const sheet = document.getElementById("drawer-content");
+      sheet.classList.remove("dpf-guide-open");
+      sheet.innerHTML = html;
+      sheet.scrollTop = 0;
       document.getElementById("drawer-mask").classList.add("open");
     }
 
     function closeDrawer() {
       document.getElementById("drawer-mask").classList.remove("open");
+      document.getElementById("drawer-content").classList.remove("dpf-guide-open");
     }
 
     document.getElementById("drawer-mask").addEventListener("click", (e) => {
@@ -10914,7 +10924,7 @@ function pitchProspect(id, odds) {
           <h2>History Starts Here.</h2><p>Be part of building it.</p>
           <button type="button" class="btn-action primary" data-dpf-page="intro">League introduction</button>
         </div>
-        ${legacy ? '<div class="card dpf-copy"><strong>Original career roster</strong><p>This save uses the earlier National/American league lineup. Its history and contracts are preserved. New careers use the founding franchises shown below.</p></div>' : ""}
+        ${legacy ? '<div class="card dpf-copy"><strong>Original career roster</strong><p>Your current teams and contracts are preserved. Start a new career to use the 32 founding franchises.</p></div>' : ""}
         <div class="card dpf-copy"><div class="eyebrow">LEAGUE ORIGINS</div>
           <h3>A league built from the ground up</h3>
           <p>Dominion Professional Football launches in Year One with 32 founding franchises. Players and coaches may arrive with experience from earlier professional leagues, but no DPF championships, records or Immortals exist before its inaugural season.</p>
@@ -10937,16 +10947,18 @@ function pitchProspect(id, odds) {
         </div>
         <p class="dpf-footer-note">The Agent and Sides of Sunday share founding lore, not career outcomes. Owner profiles are background stories, not new negotiation modifiers.</p>`;
       }
-      openDrawer(`<div class="dpf-guide-header">
+      openDrawer(`<div class="dpf-guide-top"><div class="dpf-guide-header">
         <div><span class="eyebrow">DOMINION PROFESSIONAL FOOTBALL</span><h2>${escapeHtml(title)}</h2></div>
         <button type="button" class="btn-action sm" id="dpf-guide-close">Close</button>
       </div>
       ${page !== "intro" && page !== "profile" ? `<div class="dpf-guide-nav">
         ${["overview","Heritage","Legacy"].map(p=>`<button type="button" class="btn-action sm ${p===page?"primary":""}" data-dpf-page="${p}" ${p===page?'aria-current="page"':''}>${p==="overview"?"Overview":p}</button>`).join("")}
       </div>` : ""}
-      ${body}`);
+      </div><div class="dpf-guide-body" id="dpf-guide-body">${body}</div>`);
       const sheet = document.getElementById("drawer-content");
+      sheet.classList.add("dpf-guide-open");
       sheet.scrollTop = 0;
+      document.getElementById("dpf-guide-body").scrollTop = 0;
       document.getElementById("dpf-guide-close").addEventListener("click", closeDrawer);
       sheet.querySelectorAll("[data-dpf-page]").forEach(btn => btn.addEventListener("click", () => openDpfLoreDrawer(btn.dataset.dpfPage)));
       sheet.querySelectorAll("[data-dpf-club]").forEach(btn => btn.addEventListener("click", () => openDpfLoreDrawer("profile",btn.dataset.dpfClub)));
