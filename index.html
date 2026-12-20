@@ -2343,6 +2343,20 @@
     .career-launch-footer .btn-action{width:100%;min-height:50px;font:700 16px Inter,sans-serif;border-radius:6px}
     @media(max-width:340px){.career-launch-fields{grid-template-columns:1fr}.career-launch-body{padding:12px}.career-launch .origin-btn{padding:10px}}
 
+    /* In-game DPF headquarters picker — no platform-native dropdown. */
+    .hq-city-picker{width:100%;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:6px;color:var(--text-primary);padding:9px 10px;font:500 14px/1.3 Inter,sans-serif;cursor:pointer}
+    .hq-city-picker span:first-child{min-width:0;overflow-wrap:anywhere}
+    .hq-city-picker span:last-child{flex-shrink:0;color:var(--accent-gold);font-size:18px}
+    .hq-city-picker:focus-visible{outline:2px solid var(--accent-primary);outline-offset:1px}
+    .hq-market-search{width:100%;box-sizing:border-box;min-height:44px;background:var(--bg-surface);border:1px solid var(--line-strong);color:var(--text-primary);font:500 14px Inter,sans-serif;border-radius:6px;padding:10px 12px}
+    .hq-market-search:focus{outline:2px solid var(--accent-primary)}
+    .hq-market-row{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:10px;padding:10px 12px;min-height:62px;border:1px solid var(--line-subtle);background:var(--bg-surface);border-radius:6px;color:var(--text-primary);text-align:left;width:100%;cursor:pointer;font:inherit}
+    .hq-market-row[aria-pressed="true"]{border-color:var(--accent-primary);background:var(--accent-soft)}
+    .hq-market-row img{width:42px;height:42px;object-fit:contain}
+    .hq-market-row strong{font-size:15px;display:block;line-height:1.3}
+    .hq-market-row small{display:block;font-size:11px;color:var(--text-secondary);margin-top:3px;line-height:1.3}
+    .hq-market-row .hq-market-check{color:var(--accent-gold);font-size:20px;font-weight:700}
+    .hq-market-empty{color:var(--text-secondary);padding:12px;font-size:13px}
     /* Founding DPF guide — existing Agent palette, local approved artwork. */
     /* The guide is a full-height screen with its own scroll area, not a scrolling header. */
     .drawer-sheet.dpf-guide-open{box-sizing:border-box;height:100dvh;max-height:100dvh;border-radius:0;overflow:hidden;padding:12px 15px max(12px,env(safe-area-inset-bottom));gap:8px}
@@ -2471,15 +2485,11 @@
               <input id="input-agency-name" type="text" maxlength="22" value="OP SPORTS" autocomplete="off">
             </div>
             <div>
-              <label for="input-hq-city">Headquarters</label>
-              <select id="input-hq-city">
-                <option value="Dallas, TX">Dallas, TX</option>
-                <option value="New York, NY">New York, NY</option>
-                <option value="Los Angeles, CA">Los Angeles, CA</option>
-                <option value="Chicago, IL">Chicago, IL</option>
-                <option value="Miami, FL">Miami, FL</option>
-                <option value="Atlanta, GA">Atlanta, GA</option>
-              </select>
+              <label for="hq-city-picker">Headquarters</label>
+              <input type="hidden" id="input-hq-city" value="Little Rock, AR">
+              <button type="button" class="hq-city-picker" id="hq-city-picker" aria-haspopup="dialog">
+                <span id="hq-city-label">Little Rock, AR</span><span aria-hidden="true">›</span>
+              </button>
             </div>
           </div>
           <section class="career-paths" aria-labelledby="career-path-title">
@@ -4294,6 +4304,19 @@
     "quote": "We weren't invited. We built our own way in."
   }
 ];
+    const DPF_HQ_CITY_BY_CODE = Object.freeze({
+      CWB:"Columbus, OH", TFH:"Toledo, OH", GRT:"Grand Rapids, MI", FWB:"Fort Wayne, IN",
+      BI:"Birmingham, AL", MR:"Montgomery, AL", MSW:"Mobile, AL", JM:"Jackson, MS",
+      HO:"Hartford, CT", PW:"Providence, RI", AG:"Albany, NY", SS:"Syracuse, NY",
+      PRW:"Portland, OR", SO:"Spokane, WA", BR:"Boise, ID", EF:"Eugene, OR",
+      MSB:"Milwaukee, WI", MCK:"Madison, WI", DMHK:"Des Moines, IA", OPG:"Omaha, NE",
+      LRC:"Little Rock, AR", MS:"Memphis, TN", TOB:"Tulsa, OK", SLAK:"St. Louis, MO",
+      RCK:"Raleigh, NC", RLG:"Richmond, VA", ND:"Norfolk, VA", CP:"Charleston, SC",
+      SDT:"San Diego, CA", RSS:"Reno, NV", FS:"Fresno, CA", BOH:"Bakersfield, CA"
+    });
+    const DPF_HQ_MARKETS = DPF_FOUNDING.map(club => ({id:club.id,city:DPF_HQ_CITY_BY_CODE[club.code],name:club.name,logo:club.logo,conf:club.conf}))
+      .sort((a,b) => a.city.localeCompare(b.city));
+    const DEFAULT_HQ_CITY = DPF_HQ_CITY_BY_CODE.LRC;
     const FOUNDING_DPF_TEAMS = LEGACY_DPF_TEAMS.map((old, index) => {
       const conference = old.conf === "National" ? "Heritage" : "Legacy";
       const slot = LEGACY_DPF_TEAMS.slice(0,index).filter(t => t.conf === old.conf && t.div === old.div).length;
@@ -4703,7 +4726,7 @@
         started: false,
         theme: "obsidian",
         agencyName: "OP SPORTS",
-        hqCity: "Dallas, TX",
+        hqCity: DEFAULT_HQ_CITY,
         origin: "scouting",
         year: 1,
         monthIdx: 0,
@@ -11194,6 +11217,7 @@ function pitchProspect(id, odds) {
 
     function showNewCareerSetup() {
       selectFounderBackground("scouting");
+      selectHqCity(DEFAULT_HQ_CITY);
       document.getElementById("title-home-panel").classList.add("hidden");
       document.getElementById("new-career-panel").classList.remove("hidden");
       document.getElementById("launch-screen").scrollTop = 0;
@@ -11329,6 +11353,55 @@ function pitchProspect(id, odds) {
 
     document.getElementById("btn-open-menu").addEventListener("click", openMenuDrawer);
 
+    function selectHqCity(city) {
+      if (!DPF_HQ_MARKETS.some(m => m.city === city)) return false;
+      document.getElementById("input-hq-city").value = city;
+      document.getElementById("hq-city-label").textContent = city;
+      return true;
+    }
+
+    function openHqCityPicker() {
+      const current = document.getElementById("input-hq-city").value;
+      openDrawer(`<div class="dpf-guide-top">
+        <div class="dpf-guide-header"><div><span class="eyebrow">DPF MARKETS</span><h2>Choose Headquarters</h2></div><button class="btn-action sm" id="hq-picker-close" type="button">Cancel</button></div>
+        <input id="hq-market-search" class="hq-market-search" type="search" maxlength="60" placeholder="Search city or franchise" aria-label="Search city or franchise" autocomplete="off">
+        <div id="hq-market-count" class="eyebrow">32 franchise cities</div>
+      </div><div id="hq-market-list" class="dpf-guide-body">
+        ${DPF_HQ_MARKETS.map(m=>`<button type="button" class="hq-market-row" data-hq-id="${escapeHtml(m.id)}" aria-pressed="${m.city===current}">
+          <img src="${escapeHtml(m.logo)}" alt=""><span><strong>${escapeHtml(m.city)}</strong><small>${escapeHtml(m.name)} · ${escapeHtml(m.conf)}</small></span>
+          <span class="hq-market-check" aria-hidden="true">${m.city===current?"✓":""}</span>
+        </button>`).join("")}
+        <p id="hq-market-empty" class="hq-market-empty hidden">No matching cities.</p>
+      </div>`);
+      const sheet=document.getElementById("drawer-content");
+      sheet.classList.add("dpf-guide-open");
+      const body=document.getElementById("hq-market-list");
+      body.scrollTop=0;
+      document.getElementById("hq-picker-close").addEventListener("click",closeDrawer);
+      const rows=Array.from(sheet.querySelectorAll("[data-hq-id]"));
+      rows.forEach(row=>row.addEventListener("click",()=>{
+        const market=DPF_HQ_MARKETS.find(m=>m.id===row.dataset.hqId);
+        if(market && selectHqCity(market.city)){
+          closeDrawer();
+          document.getElementById("hq-city-picker").focus({preventScroll:true});
+        }
+      }));
+      document.getElementById("hq-market-search").addEventListener("input", event => {
+        const q=event.target.value.trim().toLowerCase();
+        let count=0;
+        rows.forEach(row=>{
+          const m=DPF_HQ_MARKETS.find(x=>x.id===row.dataset.hqId);
+          const show=!!m && `${m.city} ${m.name} ${m.conf}`.toLowerCase().includes(q);
+          row.classList.toggle("hidden",!show);
+          if(show)count++;
+        });
+        document.getElementById("hq-market-count").textContent=`${count} franchise ${count===1?"city":"cities"}`;
+        document.getElementById("hq-market-empty").classList.toggle("hidden",count!==0);
+        body.scrollTop=0;
+      });
+    }
+    document.getElementById("hq-city-picker").addEventListener("click",openHqCityPicker);
+
     function selectFounderBackground(origin) {
       if (!["scouting", "law", "marketing"].includes(origin)) return;
       document.querySelectorAll("#origin-choices .origin-btn").forEach(b => {
@@ -11350,7 +11423,7 @@ function pitchProspect(id, odds) {
       state = defaultState();
       state.origin = chosenOrigin;
       state.agencyName = nameVal || "OP SPORTS";
-      state.hqCity = cityVal || "Dallas, TX";
+      state.hqCity = DPF_HQ_MARKETS.some(m => m.city === cityVal) ? cityVal : DEFAULT_HQ_CITY;
       if (state.origin === "law") state.capital = 55000;
       else if (state.origin === "marketing") state.capital = 48000;
       else state.capital = 50000;

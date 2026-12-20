@@ -1,5 +1,5 @@
 // Network-first application shell with offline fallback. Career saves remain in browser storage, not this cache.
-const CACHE_NAME = 'the-agent-pwa-v14-career-launch';
+const CACHE_NAME = 'the-agent-pwa-v15-hq-picker';
 const CACHE_PREFIX = 'the-agent-pwa-';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './home-bg.jpg', './hq-banner.jpg', './d7f5fc35.jpeg', './ad7c8d5a.jpeg', './9f58d134.jpeg', './dpf-art/ag.svg', './dpf-art/bi.svg', './dpf-art/boh.svg', './dpf-art/br.svg', './dpf-art/cp.svg', './dpf-art/cwb.svg', './dpf-art/dmhk.svg', './dpf-art/dominion-crown.webp', './dpf-art/dpf.webp', './dpf-art/ef.svg', './dpf-art/fs.svg', './dpf-art/fwb.svg', './dpf-art/grt.svg', './dpf-art/ho.svg', './dpf-art/jm.svg', './dpf-art/lrc.svg', './dpf-art/mck.svg', './dpf-art/mr.svg', './dpf-art/ms.svg', './dpf-art/msb.svg', './dpf-art/msw.svg', './dpf-art/nd.svg', './dpf-art/opg.svg', './dpf-art/prw.svg', './dpf-art/pw.svg', './dpf-art/rck.svg', './dpf-art/rlg.svg', './dpf-art/rss.svg', './dpf-art/sdt.svg', './dpf-art/slak.svg', './dpf-art/so.svg', './dpf-art/ss.svg', './dpf-art/tfh.svg', './dpf-art/tob.svg'];
 // Only cache bundled, same-origin application resources.
