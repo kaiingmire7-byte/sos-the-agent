@@ -2593,11 +2593,11 @@
           <div class="exec-event-row">
             <div style="min-width:0;">
               <div class="eyebrow">NEXT EVENT · IN 45 DAYS</div>
-              <div class="exec-event-title">DPF League Honors &amp; 30-Day Review</div>
+              <div class="exec-event-title">DPF Scouting Combine</div>
               <div class="exec-event-meta">Year 2 · Feb 15</div>
             </div>
             <div class="exec-event-btns">
-              <button type="button" class="btn-action primary sm" onclick="advanceDays(45)">Next Event</button>
+              <button type="button" class="btn-action primary sm" onclick="advanceToNextDecision()">Next Event</button>
               <button type="button" class="btn-action sm" onclick="advanceDays(7)">+7 Days</button>
             </div>
           </div>
@@ -5251,33 +5251,40 @@
     }
 
     function getNextMilestone() {
-      const m = state.monthIdx;
-      const d = state.day;
+      if (state.pendingEvent) return {label: state.pendingEvent.title, date: getDateString(), days: 0};
+      const roster = state.prospects || [];
+      const signed = roster.filter(p => p.signed);
+      const pro = signed.filter(p => p.stage === "Pro" && p.team && p.team !== "Unrestricted FA");
+      const draft = roster.filter(p => p.stage === "Draft prospect");
+      const hasWeekly = signed.length > 0 || (state.ownedStakes || []).length > 0;
       const milestones = [
-        { m: 1, d: 15, label: "DPF League Honors & 30-Day Review" },
-        { m: 2, d: 10, label: "DPF Free Agency Window Opens" },
-        { m: 3, d: 24, label: "DPF Annual Pro Draft Night" },
-        { m: 6, d: 20, label: "DPF Training Camp & Holdout Watch" },
-        { m: 7, d: 1,  label: "College Academic & NIL Rollover" },
-        { m: 7, d: 28, label: "DPF 53-Man Cutdown Day" },
-        { m: 8, d: 7,  label: "DPF Regular Season Kickoff" },
-        { m: 10, d: 3, label: "DPF Mid-Season Trade Deadline" },
-        { m: 11, d: 28, label: "Dominion Crown & Season Wrap-Up" }
+        { m:1, d:15, type:"COMBINE", label:"DPF Scouting Combine", eligible:draft.length > 0 },
+        { m:2, d:10, type:"FREE_AGENCY", label:"DPF Free Agency", eligible:signed.some(p => p.stage === "Pro" && (!p.salary || p.team === "Unrestricted FA")) },
+        { m:3, d:24, type:"DRAFT", label:"DPF Draft Night", eligible:draft.some(p => p.signed) },
+        { m:6, d:20, type:"TRAINING_CAMP", label:"DPF Training Camp", eligible:pro.length > 0 },
+        { m:7, d:28, type:"CUTDOWN", label:"DPF Roster Cutdown", eligible:pro.length > 0 },
+        { m:10,d:3, type:"TRADE_DEADLINE", label:"DPF Trade Deadline", eligible:pro.length > 0 },
+        { m:11,d:28, type:"DOMINION_CROWN", label:"Dominion Crown & Awards", eligible:true }
       ];
-
-      for (const item of milestones) {
-        if (m < item.m || (m === item.m && d < item.d)) {
-          let days = 0, cm = m, cd = d;
-          while (!(cm === item.m && cd === item.d)) {
-            days++;
-            cd++;
-            if (cd > DAYS_IN_MONTH[cm]) { cd = 1; cm++; }
+      let cm = state.monthIdx, cd = state.day, days = 0, weekly = state.sundayPulseDays || 0;
+      // Walk the same calendar as advanceDays; passive billing and league news never
+      // become calendar stops. The year's rollover remains a market-refresh checkpoint.
+      while (cm < 12) {
+        days++; cd++;
+        if (cd > DAYS_IN_MONTH[cm]) {cd = 1; cm++;}
+        if (cm >= 12) break;
+        const date = `Year ${state.year} · ${MONTHS[cm]} ${cd}`;
+        const event = milestones.find(x => x.m === cm && x.d === cd && x.eligible && !state.completedEvents?.[`${x.type}-${state.year}`]);
+        if (event) return {label:event.label,date,days};
+        if (cm >= 8) {
+          weekly++;
+          if (weekly >= 7) {
+            weekly = 0;
+            if (hasWeekly) return {label:"Game Week · Client Results",date,days};
           }
-          return { label: item.label, date: `Year ${state.year} · ${MONTHS[item.m]} ${item.d}`, days };
-        }
+        } else weekly = 0;
       }
-      const daysLeft = 31 - d + 1;
-      return { label: "New Career Year Rollover", date: `Year ${state.year + 1} · Jan 1`, days: daysLeft };
+      return {label:"New Career Year · Market Refresh",date:`Year ${state.year + 1} · Jan 1`,days};
     }
 
     function generateSeasonalNews(phase) {
@@ -5556,6 +5563,7 @@
     }
 
     function getMilestoneEventForDate(m, d) {
+      if (m === 1 && d === 15) return "COMBINE";
       if (m === 2 && d === 10) return "FREE_AGENCY";
       if (m === 3 && d === 24) return "DRAFT";
       if (m === 6 && d === 20) return "TRAINING_CAMP";
@@ -5587,33 +5595,31 @@
 
     // Advance to the nearest meaningful football checkpoint; no arbitrary rival timers.
     function getDecisionAdvanceDays() {
-      if (state.pendingEvent) return 0;
-      const milestone = getNextMilestone();
-      const candidates = [state.monthIdx >= 8 && state.monthIdx <= 11 ? Math.max(1, 7 - (state.sundayPulseDays || 0)) : 14];
-      if (milestone && Number.isFinite(Number(milestone.days)) && Number(milestone.days) > 0) {
-        candidates.push(Number(milestone.days));
-      }
-      // Prospect availability is not governed by arbitrary rival countdowns.
-      return Math.max(1, Math.floor(Math.min(...candidates.filter(n => n > 0))));
+      return state.pendingEvent ? 0 : Math.max(1, getNextMilestone().days);
     }
 
     function advanceToNextDecision() {
       if (state.pendingEvent) { openEventModal(); return; }
-      advanceDays(getDecisionAdvanceDays());
+      advanceDays(getDecisionAdvanceDays(), true);
     }
 
-    function advanceDays(numDays) {
+    function advanceDays(numDays, toEvent = false) {
       if (state.pendingEvent) {
         openEventModal();
         return;
       }
       const prevMonth = state.monthIdx;
+      const startYear = state.year;
+      const firstDay = getDateString();
+      const startCapital = state.capital;
       const poachedNames = []; // Kept for compatibility with the existing advance summary.
       let pulseTriggered = null;
       const weeklyResults = [];
       let triggeredEvent = null;
 
       for (let i = 0; i < numDays; i++) {
+        let today = null;
+        let todayDividends = 0;
         state.day++;
         if (state.day > DAYS_IN_MONTH[state.monthIdx]) {
           state.day = 1;
@@ -5631,10 +5637,11 @@
           if (state.sundayPulseDays >= 7) {
             state.sundayPulseDays = 0;
             const res = runSundayGameWeekPulse();
-            if (res) { pulseTriggered = res; weeklyResults.push(res); }
+            if (res) { pulseTriggered = res; weeklyResults.push(res); today = res; }
             const stakes = state.ownedStakes || [];
             const divSum = stakes.reduce((s, st) => s + (st.weeklyDiv || 0), 0);
             if (divSum > 0) {
+              todayDividends = divSum;
               state.capital += divSum;
               state.transactions.unshift({
                 date: getDateString(),
@@ -5658,15 +5665,36 @@
           state.completedEvents = state.completedEvents || {};
           if (!state.completedEvents[eventKey]) {
             triggeredEvent = startInteractiveEvent(eventType, eventKey);
-            break;
+            if (triggeredEvent) {
+              if (today) triggeredEvent.weeklyRecap = today;
+              break;
+            }
           }
         }
+        if (toEvent && (today || todayDividends)) {
+          triggeredEvent = state.pendingEvent = {
+            type:"GAME_WEEK", eventKey:`GAME_WEEK-${state.year}-${state.monthIdx}-${state.day}`,
+            title:`Game Week ${today?.week || Math.ceil(state.day / 7)}`, recap:today,
+            dividends:todayDividends,
+            messageIds:state.inbox.filter(m => m.dilemma && !m.resolvedChoice).slice(0,2).map(m => m.id)
+          };
+          break;
+        }
+        if (toEvent && state.year !== startYear) {
+          triggeredEvent = state.pendingEvent = {
+            type:"YEAR_START",eventKey:`YEAR_START-${state.year}`,title:`Year ${state.year} · New Season`,
+            startCapital, firstDay
+          };
+          break;
+        }
+        // If a predicted league event has no action, proceed to the next real checkpoint.
+        if (toEvent && i + 1 === numDays && !triggeredEvent) numDays += getNextMilestone().days;
       }
       const pulseSummary = weeklyResults.length
         ? ` ${weeklyResults.length} game week${weeklyResults.length === 1 ? "" : "s"} simulated. Latest: ${weeklyResults[weeklyResults.length - 1].lines.slice(0, 2).join(" ")}`
         : "";
       const marketSummary = poachedNames.length ? ` ${poachedNames.length} unsigned prospect${poachedNames.length === 1 ? "" : "s"} signed elsewhere.` : "";
-      showNotice(`Now ${getDateString()}.${pulseSummary}${marketSummary}${triggeredEvent ? " Major event ready." : ""}${!weeklyResults.length && !triggeredEvent && !poachedNames.length ? " No new football results; next league milestone: " + getNextMilestone().label + "." : ""}`);
+      showNotice(`Now ${getDateString()}.${pulseSummary}${marketSummary}${triggeredEvent ? " Event ready." : ""}`);
       saveState();
       renderAll();
       if (triggeredEvent) {
@@ -5727,9 +5755,9 @@
           from: "DPF Honors Committee",
           date: getDateString(),
           title: "League Honors & 30-Day Agency Audit",
-          body: signedCount > 0
+          body: bonus > 0
             ? `Your agency represents ${signedCount} active client(s). You received a $2,500 agency milestone grant and +2 reputation ahead of March Free Agency.`
-            : "Your agency roster is currently empty. Visit Market to recruit clients before Free Agency and the DPF Draft."
+            : `Your agency represents ${signedCount} active client(s). The milestone grant is awarded to agencies with at least three clients.`
         });
       }
 
@@ -5961,8 +5989,9 @@
       const planShift = planMature && plan === 'draft' ? 2 : 0;
       const draftPrep = Math.min(10, Math.max(0, Number(c.agentDraftPreparation) || 0));
       const pressure = c.agentCareerStory?.setback?.label === 'Applied pressure' ? -3 : 0;
-      const adjustment = Math.round(form * 0.7 + prep * 0.55 + scouting * 0.6 + draftPrep * 0.8 + planShift + pressure);
-      return {overall, form, prep, scouting, draftPrep, plan, adjustment};
+      const combine = c.combineReport?.year === state.year ? Math.max(-7, Math.min(7, Number(c.combineReport.modifier) || 0)) : 0;
+      const adjustment = Math.round(form * 0.7 + prep * 0.55 + scouting * 0.6 + draftPrep * 0.8 + planShift + pressure + combine);
+      return {overall, form, prep, scouting, draftPrep, plan, combine, adjustment};
     }
 
     function getProjectedDraftSlot(c, idx) {
@@ -5984,6 +6013,70 @@
     }
 
     const EVENT_HANDLERS = {
+      COMBINE: {
+        init(eventKey) {
+          const candidates = state.prospects.filter(p => p.stage === "Draft prospect");
+          const signed = candidates.filter(p => p.signed).sort((a,b) => b.grade-a.grade);
+          const unsigned = candidates.filter(p => !p.signed && !p.scouted).slice(0,3);
+          const observed = candidates.filter(p => !p.signed && p.scouted).slice(0, Math.max(0,3-unsigned.length));
+          const athletes = [...signed,...unsigned,...observed].map((p,idx) => ({
+            id:p.id, signed:p.signed, name:p.name, pos:p.pos, signedIdx:idx,
+            projection:p.signed ? getProjectedDraftSlot(p,idx).projPick : null,
+            roll:Math.random(), drillRoll:Math.random(), result:null
+          }));
+          return {type:"COMBINE", eventKey, title:"DPF Scouting Combine", athletes, activeIdx:0};
+        },
+        render(ev) {
+          const a = ev.athletes[ev.activeIdx];
+          if (!a) return {
+            headerHtml:eventHeading("COMBINE", "Combine Results"),
+            bodyHtml:ev.athletes.map(x => `<div class="card"><h3>${escapeHtml(x.name)} · ${escapeHtml(x.pos)}</h3>
+              ${renderCombineResult(x)}</div>`).join(""),
+            footerHtml:calendarButton("Return to HQ","finish")
+          };
+          const p = state.prospects.find(x => x.id === a.id);
+          const headerHtml = eventHeading("SCOUTING COMBINE", a.result ? "Workout Results" : "On the Field");
+          const bodyHtml = `<div class="card">
+            <div class="eyebrow">ATHLETE ${ev.activeIdx+1} OF ${ev.athletes.length} · ${a.signed ? "YOUR CLIENT" : "RECRUITING TARGET"}</div>
+            <h3 style="font-size:24px;margin:8px 0;">${escapeHtml(a.name)} · ${escapeHtml(a.pos)}</h3>
+            ${a.signed ? `<div class="line"><span>Draft projection</span><strong>#${a.projection} overall</strong></div>
+            <div class="line"><span>Overall</span><strong>${Number(p?.grade)||0}</strong></div>
+            <p>Protect his draft stock or give him a chance to rise. Workouts can move his actual draft projection.</p>` : `<p>${p?.scouted ? "You've already verified this prospect." : "See his workout or pay for a full scouting report before you recruit him."}</p>`}
+            ${a.result ? renderCombineResult(a) : !p ? calendarButton("Skip unavailable athlete","skip") : a.signed ?
+              calendarButton("Controlled workout · Free","safe",false,"Small movement; protect his draft position.")+
+              calendarButton("Full testing · Free","full",false,"Bigger upside, bigger downside.")+
+              calendarButton("Specialist prep · "+fmtExact(2500),"prep",state.capital<2500,"Improve his chances, not a guaranteed rise.") :
+              calendarButton("Watch public workout · Free","watch")+
+              (!p.scouted ? calendarButton("Verify full scouting · "+fmtExact(getScoutCost()),"scout",state.capital<getScoutCost(),"Reveal overall, potential and trait for recruiting.") : "")}
+            </div>`;
+          return {headerHtml,bodyHtml,footerHtml:a.result ? calendarButton(ev.activeIdx+1===ev.athletes.length?"View Combine Recap":"Next Athlete","next") : ""};
+        }
+      },
+      GAME_WEEK: {
+        render(ev) {
+          const decisions = (ev.messageIds || []).map(id => state.inbox.find(m => m.id === id)).filter(Boolean);
+          return {
+            headerHtml:eventHeading("SUNDAY RESULTS",ev.title),
+            bodyHtml:renderWeekRecap(ev.recap,ev.dividends) + decisions.map((m,i) =>
+              `<div class="card"><div class="eyebrow">CLIENT DECISION</div><h3>${escapeHtml(m.title)}</h3><p>${escapeHtml(m.body)}</p>
+              ${m.resolvedChoice ? `<p>${escapeHtml(m.resolvedChoice)}</p>` : (m.dilemma?.options || []).map((opt,j) => `<button type="button" class="btn-action" style="width:100%;margin-top:6px;" data-week-case="${i}" data-week-option="${j}" ${Number(opt.capital)<0 && state.capital < -Number(opt.capital)?"disabled":""}>${escapeHtml(opt.label)}</button>`).join("")}</div>`
+            ).join(""),
+            footerHtml:calendarButton(decisions.some(m => !m.resolvedChoice)?"Return to HQ · decide later":"Return to HQ","finish")
+          };
+        }
+      },
+      YEAR_START: {
+        render(ev) {
+          const available = state.prospects.filter(p=>!p.signed);
+          return {headerHtml:eventHeading("NEW CAREER YEAR",ev.title),
+            bodyHtml:`<div class="card"><div class="line"><span>Agency capital</span><strong>${fmtExact(state.capital)}</strong></div><div class="line"><span>Market opportunities</span><strong>${available.length}</strong></div>
+              <div class="line"><span>Current clients</span><strong>${state.prospects.filter(p=>p.signed).length}</strong></div><p>New talent is on the board. Sign prospects before the next combine.</p></div>
+              ${available.slice(0,3).map(p=>`<div class="card"><strong>${escapeHtml(p.name)} · ${escapeHtml(p.pos)}</strong><small style="display:block;">${escapeHtml(p.pipelineType || p.stage)}</small></div>`).join("")}`,
+            footerHtml:calendarButton("Explore Recruiting Board","market")+calendarButton("Return to HQ","finish")
+          };
+        }
+      },
+
       DRAFT: {
         init(eventKey) {
           const clients = state.prospects
@@ -6781,7 +6874,7 @@
       },
       TRAINING_CAMP: {
         init(eventKey) {
-          const signed = state.prospects.filter(p => p.signed);
+          const signed = state.prospects.filter(p => p.signed && p.stage === "Pro" && p.team && p.team !== "Unrestricted FA");
           const campClients = signed.slice(0, 2).map((c, idx) => ({
             id: c.id,
             name: c.name,
@@ -6910,11 +7003,108 @@
       completeGenericEvent();
     }
 
+    function eventHeading(kicker,title) {
+      return `<div class="eyebrow">${escapeHtml(kicker)} · ${escapeHtml(getDateString())}</div><h2 id="eventModalTitle" style="font-size:24px;margin:5px 0;">${escapeHtml(title)}</h2><small>Agency capital: ${fmtExact(state.capital)}</small>`;
+    }
+
+    function calendarButton(label,action,disabled=false,detail="") {
+      return `<button type="button" class="btn-action ${action==="next"||action==="finish"?"primary":""}" style="width:100%;margin-top:7px;text-align:left;white-space:normal;" data-calendar-action="${escapeHtml(action)}" ${disabled?"disabled":""}>${escapeHtml(label)}${detail?`<small style="display:block;font-weight:400;opacity:.85;margin-top:3px;">${escapeHtml(detail)}</small>`:""}</button>`;
+    }
+
+    function renderWeekRecap(recap,dividends) {
+      if (!recap && !dividends) return "";
+      return `<div class="card"><div class="eyebrow">GAME WEEK PAYOFF</div>
+        <div class="line"><span>Contract installments</span><strong>${fmtExact(Number(recap?.installments)||0)}</strong></div>
+        ${dividends?`<div class="line"><span>Franchise dividends</span><strong>${fmtExact(dividends)}</strong></div>`:""}
+        ${(recap?.entries||[]).map(e=>`<div style="padding:10px 0;border-top:1px solid var(--line-subtle);"><strong>${escapeHtml(e.name)} · ${escapeHtml(e.pos)}</strong><strong style="float:right;color:#D4B876;">${escapeHtml(e.grade)}</strong><div>${escapeHtml(e.stats)}</div><small>${escapeHtml(e.note)}</small></div>`).join("")}</div>`;
+    }
+
+    function renderCombineResult(a) {
+      const r = a.result;
+      if (!r) return "";
+      if (r.skipped) return "<p>Workout skipped.</p>";
+      return `<div class="line"><span>40-yard dash</span><strong>${Number(r.dash).toFixed(2)}s</strong></div>
+        <div class="line"><span>Position drills</span><strong>${escapeHtml(r.drills)}</strong></div>
+        ${a.signed ? `<div class="line"><span>Draft projection</span><strong style="color:#D4B876;">#${r.before} → #${r.after}</strong></div>
+        <p>${r.after<r.before?"Stock rising":r.after>r.before?"Stock falling":"Stock holding"} · ${escapeHtml(r.plan)}</p>` : `<p>${r.scouted?"Scouting verified on the recruiting board.":"Public workout observed."}</p>`}
+        ${r.cost?`<small>Cost: ${fmtExact(r.cost)}</small>`:""}`;
+    }
+
+    function resolveCombineWorkout(action) {
+      const ev = state.pendingEvent;
+      if (ev?.type !== "COMBINE") return false;
+      const a = ev.athletes[ev.activeIdx];
+      if (!a || a.result) return false;
+      const p = state.prospects.find(x=>x.id===a.id);
+      if (!p) {if(action!=="skip") return false; a.result={skipped:true};saveState();return true;}
+      if (a.signed !== p.signed) return false;
+      const allowed = a.signed?["safe","full","prep"]:["watch","scout"];
+      if (!allowed.includes(action) || (action==="scout" && p.scouted)) return false;
+      const cost = action==="prep"?2500:action==="scout"?getScoutCost():0;
+      if (state.capital < cost) return false;
+      const roll = Math.max(0,Math.min(1,Number(a.roll)||0));
+      const drillRoll = Math.max(0,Math.min(1,Number(a.drillRoll)||0));
+      const form = Math.max(-12,Math.min(12,Number(p.careerForm)||0));
+      const ability = Math.max(35,Math.min(99,Number(p.grade)||65));
+      const quality = roll + (ability-80)*0.007 + form*0.01 + (p.trait==="Combine Freak"?0.12:0);
+      const modifier = !a.signed?0:action==="safe"?Math.max(-2,Math.min(2,Math.round((quality-0.5)*4))):Math.max(-7,Math.min(7,Math.round((quality-0.5+(action==="prep"?0.16:0))*14)));
+      const base = {QB:4.76,RB:4.47,WR:4.43,TE:4.67,OL:5.22,OT:5.17,OG:5.22,C:5.20,DL:4.94,DE:4.76,DT:5.04,LB:4.70,CB:4.42,S:4.51,FS:4.51,SS:4.55,K:4.95,P:4.98}[p.pos] || 4.85;
+      const dash = Math.round((base+(0.5-quality)*0.27+(drillRoll-0.5)*0.06)*100)/100;
+      const drills = quality>=0.78?"Excellent":quality>=0.42?"Solid":"Inconsistent";
+      const before = a.signed?getProjectedDraftSlot(p,a.signedIdx).projPick:null;
+      if (a.signed) p.combineReport = {year:state.year,modifier,dash,drills,plan:action};
+      if (action==="scout") {
+        p.scouted=true;
+        p.combineStatus="Combine Verified";
+        if (!p.trait) p.trait=PROSPECT_TRAITS[p.grade%PROSPECT_TRAITS.length];
+      }
+      if (a.signed && !["Pro Day Verified","Minor Tweaked Pull"].includes(p.combineStatus)) p.combineStatus="Combine Verified";
+      const after = a.signed?getProjectedDraftSlot(p,a.signedIdx).projPick:null;
+      if (a.signed) p.projRound = "Rd "+Math.ceil(after/32);
+      if (cost) {
+        state.capital -= cost;
+        state.transactions.unshift({date:getDateString(),label:`Combine ${action==="prep"?"specialist prep":"scouting"}: ${p.name}`,amount:-cost});
+      }
+      a.result={dash,drills,modifier,before,after,cost,scouted:p.scouted,plan:{safe:"Controlled workout",full:"Full testing",prep:"Specialist prep",watch:"Public workout",scout:"Verified scouting"}[action]};
+      saveState();
+      return true;
+    }
+
+    function handleCalendarEventClick(event) {
+      const ev=state.pendingEvent;
+      if (!ev) return;
+      const button=event.target.closest("button[data-calendar-action],button[data-week-case]");
+      if (!button || button.disabled) return;
+      if (button.hasAttribute("data-week-case") && ev.type==="GAME_WEEK") {
+        const decisions=(ev.messageIds||[]).map(id=>state.inbox.find(m=>m.id===id)).filter(Boolean);
+        const msg=decisions[Number(button.dataset.weekCase)];
+        if (msg && resolveInboxDilemma(msg.id,Number(button.dataset.weekOption))) openEventModal();
+        return;
+      }
+      const action=button.dataset.calendarAction;
+      if (ev.type==="COMBINE") {
+        if (action==="next" && ev.athletes[ev.activeIdx]?.result) {ev.activeIdx++;saveState();openEventModal();}
+        else if (action==="finish" && ev.activeIdx>=ev.athletes.length) completeGenericEvent();
+        else if (resolveCombineWorkout(action)) openEventModal();
+      } else if (["GAME_WEEK","YEAR_START"].includes(ev.type)) {
+        if (action==="finish" || (ev.type==="YEAR_START" && action==="market")) {
+          completeGenericEvent();
+          if (action==="market") switchTab("Market");
+        }
+      }
+    }
+
     function startInteractiveEvent(eventType, eventKey) {
       const handler = EVENT_HANDLERS[eventType];
       if (!handler) return null;
-      state.pendingEvent = handler.init(eventKey);
-      return state.pendingEvent;
+      const payload = handler.init(eventKey);
+      const list = payload?.clients || payload?.cases || payload?.inquiries || payload?.athletes;
+      if (!payload || (Array.isArray(list) && !list.length)) {
+        state.completedEvents[eventKey] = true;
+        return null;
+      }
+      state.pendingEvent = payload;
+      return payload;
     }
 
 
@@ -6967,8 +7157,12 @@
       if (!handler) return;
       const view = handler.render(state.pendingEvent);
       document.getElementById("eventModalHeader").innerHTML = view.headerHtml;
-      document.getElementById("eventModalBody").innerHTML = view.bodyHtml;
-      document.getElementById("eventModalFooter").innerHTML = view.footerHtml;
+      const body = document.getElementById("eventModalBody");
+      const footer = document.getElementById("eventModalFooter");
+      body.innerHTML = (state.pendingEvent.weeklyRecap ? renderWeekRecap(state.pendingEvent.weeklyRecap, 0) : "") + view.bodyHtml;
+      footer.innerHTML = view.footerHtml;
+      body.onclick = handleCalendarEventClick;
+      footer.onclick = handleCalendarEventClick;
       document.getElementById("eventModal").classList.add("open");
     }
 
@@ -8428,13 +8622,13 @@ function renderSpotlightHtml() {
         <section class="exec-section">
           <div class="exec-event-row">
             <div style="min-width:0;">
-              <div class="eyebrow">NEXT EVENT &middot; IN ${next.days} DAY${next.days === 1 ? "" : "S"}</div>
-              <div class="exec-event-title">${next.label}</div>
-              <div class="exec-event-meta">${next.date}</div>
+              <div class="eyebrow">${state.pendingEvent ? "EVENT READY" : `NEXT EVENT &middot; IN ${next.days} DAY${next.days === 1 ? "" : "S"}`}</div>
+              <div class="exec-event-title">${escapeHtml(next.label)}</div>
+              <div class="exec-event-meta">${escapeHtml(next.date)}</div>
             </div>
             <div class="exec-event-btns">
-              <button type="button" class="btn-action primary sm" onclick="advanceToNextDecision()">Advance to Next Update</button>
-              <button type="button" class="btn-action sm" onclick="switchTab('Inbox')">Inbox</button>
+              <button type="button" class="btn-action primary sm" onclick="advanceToNextDecision()">${state.pendingEvent ? "Resume Event" : "Advance to Next Event"}</button>
+              <button type="button" class="btn-action sm" onclick="advanceDays(7)" ${state.pendingEvent ? "disabled" : ""}>+7 Days</button>
             </div>
           </div>
         </section>
