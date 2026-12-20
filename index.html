@@ -2653,7 +2653,7 @@
                   <div style="min-width:0;">
                     <span class="pill" style="font-size:8.5px;padding:1px 6px;">College</span>
                     <div class="exec-slide-name">Jalen Cross</div>
-                    <div class="exec-slide-sub">EDGE · Texas Longhorns</div>
+                    <div class="exec-slide-sub">EDGE · Ozark State</div>
                   </div>
                   <div class="exec-slide-ovr">
                     <strong style="font-size:17px;">88–97</strong>
@@ -2737,7 +2737,7 @@
                   <strong style="font-family:'Oswald',sans-serif;font-size:18px;letter-spacing:0.02em;">Elijah Warren</strong>
                   
                 </div>
-                <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:1px;">College · Ohio State Buckeyes · Draft in 3 yrs</span>
+                <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:1px;">College · Lakeshore Tech · Draft in 3 yrs</span>
                 <span class="tile-status" style="color:var(--status-good);">Trust 94% · Seeking contract</span>
                 <div class="kpi-bar" style="margin-top:5px;"><i style="width:94%;background:var(--status-good);"></i></div>
               </div>
@@ -2760,7 +2760,7 @@
                   <strong style="font-family:'Oswald',sans-serif;font-size:18px;letter-spacing:0.02em;">Isaiah Coleman</strong>
                   
                 </div>
-                <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:1px;">College · Oregon Ducks · Draft in 1 yr</span>
+                <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:1px;">College · Piedmont Tech · Draft in 1 yr</span>
                 <span class="tile-status" style="color:var(--status-good);">Trust 100% · $82,272/yr</span>
                 <div class="kpi-bar" style="margin-top:5px;"><i style="width:100%;background:var(--status-good);"></i></div>
               </div>
@@ -2807,7 +2807,7 @@
           <button type="button" class="selected" onclick="setMarketSubTab('Athletes')">Athletes</button>
           <button type="button" class="" onclick="setMarketSubTab('Sponsors')">Sponsors</button>
           <button type="button" class="" onclick="setMarketSubTab('DPF')">32 DPF</button>
-          <button type="button" class="" onclick="setMarketSubTab('NCAA')">NCAA</button>
+          <button type="button" class="" onclick="setMarketSubTab('NCAA')">College</button>
         </div>
         <div class="exec-pad">
           <div id="market-pipeline-tabs" class="pipe-tabs" role="tablist" aria-label="Recruiting Pipeline">
@@ -4335,24 +4335,32 @@
       ].map(offer => ({...offer, code: getDpfTeams().find(t => teamBalanceKey(t) === offer.code).code}));
     }
 
+    // Shared Sides of Sunday 8.4.52.4 college identity; Agent economy retains its previous balance.
     const COLLEGES = [
-      { id: "col-ala", name: "Alabama Crimson", conf: "SEC", nilPool: 16.5, prestige: 97, dev: 96, pitch: "National championship spotlight & first-round draft pipeline" },
-      { id: "col-tex", name: "Texas Longhorns", conf: "SEC", nilPool: 18.2, prestige: 95, dev: 92, pitch: "Premier Austin NIL collective & national brand partnerships" },
-      { id: "col-osu", name: "Ohio State Buckeyes", conf: "Big Ten", nilPool: 17.4, prestige: 96, dev: 95, pitch: "Elite receiver/DB development & massive national fanbase" },
-      { id: "col-uga", name: "Georgia Bulldogs", conf: "SEC", nilPool: 16.8, prestige: 96, dev: 96, pitch: "Dominant front-seven factory & SEC title pedigree" },
-      { id: "col-ore", name: "Oregon Ducks", conf: "Big Ten", nilPool: 15.9, prestige: 92, dev: 90, pitch: "Signature apparel endorsements & explosive spread offense" },
-      { id: "col-mich", name: "Michigan Wolverines", conf: "Big Ten", nilPool: 14.8, prestige: 94, dev: 93, pitch: "Pro-style trenches & top-10 academic alumni network" },
-      { id: "col-lsu", name: "LSU Tigers", conf: "SEC", nilPool: 15.1, prestige: 93, dev: 92, pitch: "Death Valley prime-time stage & Heisman quarterback track" },
-      { id: "col-usc", name: "USC Trojans", conf: "Big Ten", nilPool: 16.0, prestige: 91, dev: 89, pitch: "Los Angeles entertainment media & quarterback showcase" },
-      { id: "col-psu", name: "Penn State Nittany Lions", conf: "Big Ten", nilPool: 13.6, prestige: 90, dev: 91, pitch: "Linebacker U heritage & 107,000-seat home atmosphere" },
-      { id: "col-nd",  name: "Notre Dame Irish", conf: "Independent", nilPool: 14.2, prestige: 92, dev: 90, pitch: "Standalone national NBC broadcasts & lifelong brand equity" },
-      { id: "col-clem", name: "Clemson Tigers", conf: "ACC", nilPool: 12.9, prestige: 89, dev: 89, pitch: "ACC title contention & close-knit locker room culture" },
-      { id: "col-fsu", name: "Florida State Seminoles", conf: "ACC", nilPool: 13.5, prestige: 89, dev: 88, pitch: "Doak Campbell prime-time showcases & defensive playmakers" },
-      { id: "col-tenn", name: "Tennessee Volunteers", conf: "SEC", nilPool: 14.6, prestige: 90, dev: 88, pitch: "High-tempo vertical offense & passionate booster collective" },
-      { id: "col-mia", name: "Miami Hurricanes", conf: "ACC", nilPool: 14.9, prestige: 88, dev: 87, pitch: "South Florida NIL marketplace & pro-ready skill talent" },
-      { id: "col-ou",  name: "Oklahoma Sooners", conf: "SEC", nilPool: 14.4, prestige: 91, dev: 90, pitch: "SEC prime-time slate & storied quarterback pedigree" },
-      { id: "col-wash", name: "Washington Huskies", conf: "Big Ten", nilPool: 12.5, prestige: 87, dev: 88, pitch: "Pro-style passing attack & Pacific Northwest tech sponsors" }
+      {"id": "col-ozark-state", "name": "Ozark State", "mascot": "Timberwolves", "conf": "Southern Premier", "code": "OS", "primary": "#173d32", "secondary": "#e8b94f", "logo": "./college-art/ozark-state.svg", "sourcePrestige": 83.8, "nilPool": 18.2, "prestige": 95, "dev": 92, "pitch": "Balanced spread"},
+      {"id": "col-red-valley", "name": "Red Valley", "mascot": "Falcons", "conf": "Southern Premier", "code": "RV", "primary": "#842b37", "secondary": "#eee0cc", "logo": "./college-art/red-valley.svg", "sourcePrestige": 79.0, "nilPool": 16.0, "prestige": 91, "dev": 89, "pitch": "Aggressive vertical"},
+      {"id": "col-magnolia-state", "name": "Magnolia State", "mascot": "Copperbacks", "conf": "Southern Premier", "code": "MS", "primary": "#636925", "secondary": "#88eb78", "logo": "./college-art/magnolia-state.svg", "sourcePrestige": 74.2, "nilPool": 13.6, "prestige": 90, "dev": 91, "pitch": "Balanced spread"},
+      {"id": "col-bayou-a-m", "name": "Bayou A&M", "mascot": "Bears", "conf": "Southern Premier", "code": "BA", "primary": "#5d2d21", "secondary": "#94ebe8", "logo": "./college-art/bayou-a-m.svg", "sourcePrestige": 83.8, "nilPool": 16.8, "prestige": 96, "dev": 96, "pitch": "Option and power run"},
+      {"id": "col-north-ridge", "name": "North Ridge", "mascot": "Storm", "conf": "National Athletic", "code": "NR", "primary": "#343864", "secondary": "#a9c9f4", "logo": "./college-art/north-ridge.svg", "sourcePrestige": 88.6, "nilPool": 16.5, "prestige": 97, "dev": 96, "pitch": "Tempo spread"},
+      {"id": "col-lakeshore-tech", "name": "Lakeshore Tech", "mascot": "Mariners", "conf": "National Athletic", "code": "LT", "primary": "#173f69", "secondary": "#b6dce8", "logo": "./college-art/lakeshore-tech.svg", "sourcePrestige": 86.2, "nilPool": 17.4, "prestige": 96, "dev": 95, "pitch": "Ball control"},
+      {"id": "col-capital-state", "name": "Capital State", "mascot": "Titans", "conf": "National Athletic", "code": "CS", "primary": "#521d40", "secondary": "#ebddb0", "logo": "./college-art/capital-state.svg", "sourcePrestige": 79.0, "nilPool": 14.2, "prestige": 92, "dev": 90, "pitch": "Defense and field position"},
+      {"id": "col-penn-valley", "name": "Penn Valley", "mascot": "Wildcats", "conf": "National Athletic", "code": "PV", "primary": "#185a5d", "secondary": "#eb94de", "logo": "./college-art/penn-valley.svg", "sourcePrestige": 72.6, "nilPool": 12.9, "prestige": 89, "dev": 89, "pitch": "Multiple offense"},
+      {"id": "col-great-northern", "name": "Great Northern", "mascot": "Bulls", "conf": "Great Lakes Athletic", "code": "GN", "primary": "#695a2e", "secondary": "#78b0eb", "logo": "./college-art/great-northern.svg", "sourcePrestige": 80.6, "nilPool": 15.1, "prestige": 93, "dev": 92, "pitch": "Air raid"},
+      {"id": "col-metro-state", "name": "Metro State", "mascot": "Owls", "conf": "Great Lakes Athletic", "code": "MET", "primary": "#4b2974", "secondary": "#6deb5b", "logo": "./college-art/metro-state.svg", "sourcePrestige": 74.2, "nilPool": 13.5, "prestige": 89, "dev": 88, "pitch": "Balanced spread"},
+      {"id": "col-union-tech", "name": "Union Tech", "mascot": "Spartans", "conf": "Great Lakes Athletic", "code": "UT", "primary": "#15521f", "secondary": "#b0ebe7", "logo": "./college-art/union-tech.svg", "sourcePrestige": 82.2, "nilPool": 14.8, "prestige": 94, "dev": 93, "pitch": "Aggressive vertical"},
+      {"id": "col-lake-michigan-state", "name": "Lake Michigan State", "mascot": "Lions", "conf": "Great Lakes Athletic", "code": "LMS", "primary": "#5d2930", "secondary": "#cfeb94", "logo": "./college-art/lake-michigan-state.svg", "sourcePrestige": 75.8, "nilPool": 14.6, "prestige": 90, "dev": 88, "pitch": "Ball control"},
+      {"id": "col-chesapeake-state", "name": "Chesapeake State", "mascot": "Broncos", "conf": "Atlantic Collegiate", "code": "CHE", "primary": "#254169", "secondary": "#eb789c", "logo": "./college-art/chesapeake-state.svg", "sourcePrestige": 70.8, "nilPool": 12.5, "prestige": 87, "dev": 88, "pitch": "Tempo spread"},
+      {"id": "col-carolina-valley", "name": "Carolina Valley", "mascot": "Hurricanes", "conf": "Atlantic Collegiate", "code": "CV", "primary": "#5b741e", "secondary": "#625beb", "logo": "./college-art/carolina-valley.svg", "sourcePrestige": 78.8, "nilPool": 14.4, "prestige": 91, "dev": 90, "pitch": "Pro-style play action"},
+      {"id": "col-blue-ridge-state", "name": "Blue Ridge State", "mascot": "Panthers", "conf": "Atlantic Collegiate", "code": "BRS", "primary": "#512452", "secondary": "#b0ebc8", "logo": "./college-art/blue-ridge-state.svg", "sourcePrestige": 72.4, "nilPool": 14.9, "prestige": 88, "dev": 87, "pitch": "Creative RPO spread"},
+      {"id": "col-piedmont-tech", "name": "Piedmont Tech", "mascot": "Raptors", "conf": "Atlantic Collegiate", "code": "PIE", "primary": "#215d4b", "secondary": "#94c0eb", "logo": "./college-art/piedmont-tech.svg", "sourcePrestige": 80.4, "nilPool": 15.9, "prestige": 92, "dev": 90, "pitch": "Defense and field position"}
     ];
+    const LEGACY_COLLEGE_NAMES = Object.freeze({"Texas Longhorns": "Ozark State", "USC Trojans": "Red Valley", "Penn State Nittany Lions": "Magnolia State", "Georgia Bulldogs": "Bayou A&M", "Alabama Crimson": "North Ridge", "Ohio State Buckeyes": "Lakeshore Tech", "Notre Dame Irish": "Capital State", "Clemson Tigers": "Penn Valley", "LSU Tigers": "Great Northern", "Florida State Seminoles": "Metro State", "Michigan Wolverines": "Union Tech", "Tennessee Volunteers": "Lake Michigan State", "Washington Huskies": "Chesapeake State", "Oklahoma Sooners": "Carolina Valley", "Miami Hurricanes": "Blue Ridge State", "Oregon Ducks": "Piedmont Tech"});
+    const LEGACY_COLLEGE_IDS = Object.freeze({"col-tex": "col-ozark-state", "col-usc": "col-red-valley", "col-psu": "col-magnolia-state", "col-uga": "col-bayou-a-m", "col-ala": "col-north-ridge", "col-osu": "col-lakeshore-tech", "col-nd": "col-capital-state", "col-clem": "col-penn-valley", "col-lsu": "col-great-northern", "col-fsu": "col-metro-state", "col-mich": "col-union-tech", "col-tenn": "col-lake-michigan-state", "col-wash": "col-chesapeake-state", "col-ou": "col-carolina-valley", "col-mia": "col-blue-ridge-state", "col-ore": "col-piedmont-tech"});
+    function collegeLogo(col, size = 40) {
+      return col && col.logo ? `<img src="${col.logo}" alt="${escapeHtml(col.name)} logo" style="width:${size}px;height:${size}px;object-fit:contain;flex:none;">` : "";
+    }
+    function collegeForName(name) { return COLLEGES.find(col => col.name === name); }
+
 
     const SPONSORS = [
       { id: "sp-gridiron", name: "Gridiron Hydration", tier: "Local", payout: 22000, minGrade: 74, exclusivity: "Beverage", desc: "Regional retail appearances & training camp social series" },
@@ -4402,7 +4410,7 @@
         potential: 96,
         scouted: true,
         competition: "Moderate competition",
-        priority: "5-star pocket passer looking for a premier SEC/Big Ten NIL roadmap",
+        priority: "5-star pocket passer looking for a premier Southern Premier/National Athletic NIL roadmap",
         askFee: 3.0,
         signed: false,
         trust: 62,
@@ -4429,7 +4437,7 @@
         signed: false,
         trust: 66,
         morale: 84,
-        team: "Oregon Ducks",
+        team: "Piedmont Tech",
         salary: 65000,
         guaranteed: 65000,
         contractYears: 1,
@@ -4495,7 +4503,7 @@
         signed: false,
         trust: 70,
         morale: 86,
-        team: "Texas Longhorns",
+        team: "Ozark State",
         salary: 50000,
         guaranteed: 50000,
         contractYears: 1,
@@ -4534,7 +4542,7 @@
         potential: 94,
         scouted: false,
         competition: "Open recruitment",
-        priority: "4-star track speedster fielding early offers from SEC and Big Ten powers",
+        priority: "4-star track speedster fielding early offers from Southern Premier and National Athletic powers",
         askFee: 3.0,
         signed: false,
         trust: 68,
@@ -4548,7 +4556,7 @@
       }
     ];
 
-    const SCHEMA_VERSION = 6;
+    const SCHEMA_VERSION = 7;
     const HQ_TIERS = {
       1: {
         tier: 1,
@@ -4769,7 +4777,7 @@
           "DPF Scouting Combine invites 320 draft-eligible prospects to Indianapolis.",
           "DB Wesley Lane (95 Grade) headlines early Top-10 mock drafts.",
           "Veteran OT Julian Mercer set to test unrestricted free agency on March 10.",
-          "SEC & Big Ten collectives expand quarterback NIL budgets ahead of spring camp."
+          "Southern Premier & National Athletic collectives expand quarterback NIL budgets ahead of spring camp."
         ],
         rivalAgencies: [
           { id: "riv-apex", name: "Apex Sports Group", city: "New York, NY", rep: 62, volume: 18500000, deals: 4, poaches: 1, style: "Aggressive Recruiter" },
@@ -4876,12 +4884,37 @@
       if (!migrated.marketPosFilter) migrated.marketPosFilter = "All";
       if (!migrated.marketQuickFilter || migrated.marketQuickFilter === "urgent") migrated.marketQuickFilter = "All";
       if (!["grade", "available"].includes(migrated.marketSortBy)) migrated.marketSortBy = "grade";
-      migrated.prospects = migrated.prospects.map((p, idx) => ensureProspectPipelineFields(p, idx));
+      migrated.prospects = migrated.prospects.map((p, idx) => {
+        const record = ensureProspectPipelineFields(p, idx);
+        if (Object.hasOwn(LEGACY_COLLEGE_NAMES, record.team)) record.team = LEGACY_COLLEGE_NAMES[record.team];
+        if (record.teamCooldowns && typeof record.teamCooldowns === "object") {
+          for (const [oldId, newId] of Object.entries(LEGACY_COLLEGE_IDS)) {
+            if (Object.hasOwn(record.teamCooldowns, oldId)) {
+              record.teamCooldowns[newId] = Math.max(Number(record.teamCooldowns[newId]) || 0, Number(record.teamCooldowns[oldId]) || 0);
+              delete record.teamCooldowns[oldId];
+            }
+          }
+        }
+        return record;
+      });
+      if (savedVersion < 7) {
+        const renameCollegeText = value => typeof value === "string" ? Object.entries(LEGACY_COLLEGE_NAMES).reduce((str,[oldName,newName]) => str.split(oldName).join(newName),value) : value;
+        for (const record of [...migrated.prospects, ...migrated.formerClients, ...migrated.retiredClients]) {
+          if (!record || typeof record !== "object") continue;
+          if (Object.hasOwn(LEGACY_COLLEGE_NAMES, record.team)) record.team = LEGACY_COLLEGE_NAMES[record.team];
+          if (typeof record.priority === "string") record.priority = record.priority.replace(/SEC\/Big Ten|SEC and Big Ten|SEC & Big Ten/g,"Southern Premier and National Athletic");
+        }
+        migrated.news = migrated.news.map(renameCollegeText);
+        for (const item of [...migrated.inbox, ...migrated.transactions]) {
+          if (!item || typeof item !== "object") continue;
+          for (const key of ["title","body","from","label"]) if (typeof item[key] === "string") item[key] = renameCollegeText(item[key]);
+        }
+      }
       migrated.facilityTier = Math.min(3, Math.max(1, Number(migrated.facilityTier || 1)));
       const hqCfg = getHqConfig(migrated.facilityTier);
       migrated.rosterCap = Math.max(hqCfg.maxClients, Number(migrated.rosterCap || hqCfg.maxClients));
       if (savedVersion < 6 || typeof migrated.baseOverhead !== "number") migrated.baseOverhead = hqCfg.monthlyOverhead;
-      if (savedVersion < SCHEMA_VERSION) migrated.theme = "obsidian";
+      if (savedVersion < 6) migrated.theme = "obsidian";
       delete migrated.customHomeBg;
       delete migrated.customHqBanner;
       migrated.schemaVersion = SCHEMA_VERSION;
@@ -5006,7 +5039,7 @@
         {
           kicker: "STEP 3 OF 5 · NEGOTIATIONS",
           title: "Master the Contract & NIL Desk",
-          body: "Once a client signs, open <strong>Clients → Negotiations</strong> or tap them to pitch deals. DPF franchises and NCAA collectives have a live <strong>Patience Meter</strong> and walk-away threshold based on their archetype (Contender, Rebuilder, Aggressive Spender), cap space, and positional need.",
+          body: "Once a client signs, open <strong>Clients → Negotiations</strong> or tap them to pitch deals. DPF franchises and college collectives have a live <strong>Patience Meter</strong> and walk-away threshold based on their archetype (Contender, Rebuilder, Aggressive Spender), cap space, and positional need.",
           tip: "Pro free agency opens March 10. Pro contract fees pay 40% upfront and 60% across 17 regular-season weeks."
         },
         {
@@ -5225,7 +5258,7 @@
         { m: 2, d: 10, label: "DPF Free Agency Window Opens" },
         { m: 3, d: 24, label: "DPF Annual Pro Draft Night" },
         { m: 6, d: 20, label: "DPF Training Camp & Holdout Watch" },
-        { m: 7, d: 1,  label: "NCAA Academic & NIL Rollover" },
+        { m: 7, d: 1,  label: "College Academic & NIL Rollover" },
         { m: 7, d: 28, label: "DPF 53-Man Cutdown Day" },
         { m: 8, d: 7,  label: "DPF Regular Season Kickoff" },
         { m: 10, d: 3, label: "DPF Mid-Season Trade Deadline" },
@@ -5277,7 +5310,7 @@
         ],
         "Preseason": [
           `Preseason Slate: ${topTeam.name} vs. ${altTeam.name} showcases rookie starters and camp battles.`,
-          `NCAA Kickoff: ${topCol.name} unveils Year ${state.year} captains and NIL ambassador roster.`,
+          `College Kickoff: ${topCol.name} unveils Year ${state.year} captains and NIL ambassador roster.`,
           `Front offices finalize 53-man depth charts ahead of the DPF regular-season opener.`
         ],
         "Regular Season": [
@@ -8470,7 +8503,7 @@ function renderSpotlightHtml() {
               <div class="eyebrow">ACTIVE ROSTER</div>
               <h2>No signed clients yet</h2>
               <p style="margin:6px 0 12px;font-size:13px;color:var(--text-secondary);line-height:1.45;">
-                Recruit High School recruits, NCAA NIL stars, DPF Draft prospects, or veteran free agents in the Market tab.
+                Recruit High School recruits, college NIL stars, DPF Draft prospects, or veteran free agents in the Market tab.
               </p>
               <button type="button" class="btn-action primary" style="width:100%;" onclick="switchTab('Market')">Browse Prospects</button>
             </div>
@@ -8527,7 +8560,7 @@ function renderSpotlightHtml() {
                 <strong class="font-mono-num" style="font-size:20px;color:var(--accent-gold);">${c.grade}</strong>
               </div>
               <button type="button" class="btn-action primary sm" ${nilLocked ? "disabled" : ""} onclick="openNegotiationDrawer('${c.id}')">
-                ${c.stage === "Pro" ? (isProFreeAgencyOpen() ? "Negotiate DPF Contract" : "Pre-FA Soft Talks (Opens Mar 10)") : (nilLocked ? `NIL Signed for Year ${state.year}` : "Negotiate NCAA / NIL Package")}
+                ${c.stage === "Pro" ? (isProFreeAgencyOpen() ? "Negotiate DPF Contract" : "Pre-FA Soft Talks (Opens Mar 10)") : (nilLocked ? `NIL Signed for Year ${state.year}` : "Negotiate College / NIL Package")}
               </button>
             </div>
           `;
@@ -8635,7 +8668,7 @@ function renderSpotlightHtml() {
                 ${repLocked ? `<span class="tag-alert">REQ REP ${minRep}</span>` : ""}
               </div>
               <strong style="font-family:'Oswald',sans-serif;font-size:19px;display:block;line-height:1.08;letter-spacing:0.02em;">${escapeHtml(p.name)}</strong>
-              <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:2px;">${metaRow}</span>
+              <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:2px;">${metaRow}</span>${collegeForName(p.team) ? `<span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary);">${collegeLogo(collegeForName(p.team),20)}${escapeHtml(p.team)}</span>` : ""}
               <span class="tile-status" style="color:${cdLeft > 0 ? "var(--status-bad)" : (rivalDays <= 10 ? "var(--status-bad)" : "var(--accent-gold)")};">
                 ${cdLeft > 0 ? `Negotiations closed ${cdLeft}d` : (p.scouted ? `${p.trait || "Verified"} · Available` : "Unscouted · Available")}
               </span>
@@ -8814,15 +8847,18 @@ function renderSpotlightHtml() {
       } else {
         bodyHtml = `
           <div class="card" style="padding:10px 12px;">
-            <span style="font-size:12px;color:var(--text-secondary);">16 premier NCAA football programs and collective NIL pools.</span>
+            <span style="font-size:12px;color:var(--text-secondary);">16 schools · 4 conferences</span>
           </div>
           <div class="tile-list">
             ${COLLEGES.map(col => `
               <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
-                <div style="max-width:72%;">
-                  <span class="pill">${col.conf}</span>
-                  <strong style="display:block;font-size:14.5px;margin-top:3px;">${col.name}</strong>
-                  <small style="color:var(--text-secondary);font-size:11.5px;">${col.pitch}</small>
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;max-width:75%;">
+                  ${collegeLogo(col,46)}
+                  <div style="min-width:0;">
+                    <span class="pill">${escapeHtml(col.conf)}</span>
+                    <strong style="display:block;font-size:14.5px;margin-top:3px;">${escapeHtml(col.name)}</strong>
+                    <small style="color:var(--text-secondary);font-size:11.5px;">${escapeHtml(col.mascot)} · ${escapeHtml(col.pitch)}</small>
+                  </div>
                 </div>
                 <div style="text-align:right;">
                   <strong class="font-mono-num" style="color:var(--accent-gold);font-size:14px;">$${col.nilPool.toFixed(1)}M</strong>
@@ -8846,7 +8882,7 @@ function renderSpotlightHtml() {
           <button type="button" class="${sub === "Athletes" ? "selected" : ""}" onclick="setMarketSubTab('Athletes')">Athletes</button>
           <button type="button" class="${sub === "Sponsors" ? "selected" : ""}" onclick="setMarketSubTab('Sponsors')">Sponsors</button>
           <button type="button" class="${sub === "DPF" ? "selected" : ""}" onclick="setMarketSubTab('DPF')">32 DPF</button>
-          <button type="button" class="${sub === "NCAA" ? "selected" : ""}" onclick="setMarketSubTab('NCAA')">NCAA</button>
+          <button type="button" class="${sub === "NCAA" ? "selected" : ""}" onclick="setMarketSubTab('NCAA')">College</button>
         </div>
         <div class="exec-pad">${bodyHtml}</div>
       `;
@@ -9183,7 +9219,7 @@ function renderSpotlightHtml() {
           ${silhouetteSvg(p.pos, 44, p.name)}
           <div class="prospect-meta">
             <strong style="font-size:20px;">${escapeHtml(p.name)}</strong>
-            <small>${escapeHtml(p.pos)} · ${escapeHtml(p.stage)} · Age ${Number(p.age)||0} · ${escapeHtml(p.team)}</small>
+            <small style="display:flex;align-items:center;gap:5px;">${collegeLogo(collegeForName(p.team),20)}${escapeHtml(p.pos)} · ${escapeHtml(p.stage)} · Age ${Number(p.age)||0} · ${escapeHtml(p.team)}</small>
             <small style="color:var(--accent-gold);">${escapeHtml(p.competition || "Available")}</small>
           </div>
           <div class="prospect-grade"><strong class="font-mono-num">${p.scouted ? p.grade : est.min+"–"+est.max}</strong><small>${p.scouted ? "OVR" : "EST OVR"}</small></div>
@@ -9353,8 +9389,7 @@ function renderSpotlightHtml() {
       const cdLeft = p.pitchCooldownUntil && p.pitchCooldownUntil > today ? p.pitchCooldownUntil - today : 0;
 
       const topColleges = [...COLLEGES]
-        .sort((a, b) => (b.nilPool + b.prestige * 0.25) - (a.nilPool + a.prestige * 0.25))
-        .slice(0, 6);
+        .sort((a, b) => (b.nilPool + b.prestige * 0.25) - (a.nilPool + a.prestige * 0.25));
 
       openDrawer(`
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -9384,7 +9419,7 @@ function renderSpotlightHtml() {
             return `
               <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div style="min-width:0;">
-                  <span class="pill">${col.conf} &middot; $${col.nilPool.toFixed(1)}M NIL</span>
+                  <div style="display:flex;align-items:center;gap:8px;">${collegeLogo(col,36)}<span class="pill">${escapeHtml(col.conf)} &middot; $${col.nilPool.toFixed(1)}M NIL</span></div>
                   <strong style="display:block;font-size:14.5px;margin-top:3px;">${escapeHtml(col.name)}</strong>
                   <small style="display:block;color:var(--text-secondary);">Est. Package: ${fmtMoney(estNil)} &middot; Fee: <span style="color:var(--status-good);">+${fmtExact(estFee)}</span></small>
                 </div>
@@ -9744,7 +9779,7 @@ function renderSpotlightHtml() {
       }
     };
 
-    const AGGRESSIVE_CODES = new Set(["DAL", "NYG", "MIA", "LAR", "LV", "PHI", "KC", "SF", "col-tex", "col-ore", "col-usc", "col-mia"]);
+    const AGGRESSIVE_CODES = new Set(["DAL", "NYG", "MIA", "LAR", "LV", "PHI", "KC", "SF", "col-ozark-state", "col-piedmont-tech", "col-red-valley", "col-blue-ridge-state"]);
 
 
     /* ==========================================================================
@@ -10229,7 +10264,7 @@ function renderSpotlightHtml() {
         <div class="stepper-row">
           <div>
             <small class="eyebrow">${isPro ? "FRANCHISE" : "UNIVERSITY"}</small>
-            <strong style="display:block;font-size:13.5px;">${target.name}</strong>
+            <div style="display:flex;align-items:center;gap:8px;">${!isPro ? collegeLogo(target,32) : ""}<strong style="display:block;font-size:13.5px;">${escapeHtml(target.name)}</strong></div>
           </div>
           <div class="stepper-ctrl">
             <button type="button" onclick="stepNeg('team', -1)">&lsaquo;</button>
