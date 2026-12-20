@@ -2393,6 +2393,136 @@
     .dpf-trophy img{width:86px;height:130px;object-fit:contain;flex-shrink:0}
     .dpf-trophy>div{min-width:0}
     .dpf-footer-note{color:var(--text-secondary);font-size:12px;line-height:1.5;margin:0 0 5px}
+/* === 1. Brighter Exec Hero Image & Bottom-Up Scrim === */
+.exec-hero img,
+.exec-hero-bg,
+.exec-hero-media {
+  filter: brightness(1.24) contrast(1.08) saturate(1.05);
+}
+
+.exec-hero::before,
+.exec-hero::after,
+.exec-hero-overlay,
+.exec-hero-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 13, 0.08) 0%,
+    rgba(10, 11, 13, 0.22) 45%,
+    rgba(10, 11, 13, 0.88) 88%,
+    rgba(10, 11, 13, 0.96) 100%
+  ) !important;
+}
+
+.exec-hero-inner h1,
+.exec-hero-inner h2,
+.exec-hero-inner .eyebrow {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+/* === 2. Season Milestones Horizontal Calendar === */
+.milestone-strip-wrap {
+  margin: 14px 0 18px;
+}
+
+.milestone-strip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.milestone-strip-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8e95a2;
+}
+
+.milestone-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.milestone-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.milestone-card {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 122px;
+  padding: 10px 12px;
+  background: #14161a;
+  border: 1px solid #262932;
+  border-radius: 10px;
+  scroll-snap-align: center;
+}
+
+.milestone-card.is-done {
+  opacity: 0.45;
+}
+
+.milestone-card.is-next {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.14) 0%, #14161a 100%);
+  border-color: #d4af37;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25);
+}
+
+.milestone-dot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.milestone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4b5262;
+}
+
+.milestone-card.is-done .milestone-dot {
+  background: #6b7280;
+}
+
+.milestone-card.is-next .milestone-dot {
+  background: #d4af37;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.75);
+}
+
+.milestone-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d4af37;
+}
+
+.milestone-card.is-done .milestone-badge {
+  color: #8e95a2;
+}
+
+.milestone-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f5f6f8;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.milestone-date {
+  font-size: 11px;
+  color: #8e95a2;
+  margin-top: 2px;
+}
 
 </style>
 </head>
