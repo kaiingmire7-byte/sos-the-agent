@@ -4503,7 +4503,7 @@
         maxClients: 6,
         monthlyOverhead: 5600,
         maxContractFee: 2.0,
-        scoutDiscount: 0.15,
+        scoutDiscount: 0.20,
         nextUpgradeCost: 240000,
         nextName: "Powerhouse Agency"
       },
@@ -4530,7 +4530,7 @@
     function getProContractFeePct() {
       const hq = getHqConfig();
       const repScaled = 1.5 + Math.max(0, (state.reputation || 14) - 14) * 0.022;
-      return Math.min(hq.maxContractFee, Math.max(1.5, Number(repScaled.toFixed(2))));
+      return Math.min(hq.maxContractFee, Math.max(1.0, Number(repScaled.toFixed(2))));
     }
 
     function getMarketingFeePct() {
@@ -8213,10 +8213,9 @@
       saveState(); renderAll();
       showNotice("Micah Reed joined your agency. Follow him in Rising Stars.");
     }
-
-    function renderSpotlightHtml() {
+function renderSpotlightHtml() {
       const featured = getRisingStars();
-      if (!featured.length) return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · 0/3</div><h3>Follow your future stars</h3><p style="font-size:12px;color:var(--text-secondary);">Feature up to three signed clients. Their actual games, development and draft outlook determine the story.</p><button class="btn-action primary sm" onclick="enrollSpotlightQB()" ${state.prototypeStarterQBClaimed || state.prospects.filter(p=>p.signed).length >= state.rosterCap ? "disabled" : ""}>${state.prototypeStarterQBClaimed ? "Sign a client in the Market" : "Sign Micah — Free"}</button></section>`;
+      if (!featured.length) return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · 0/3</div><h3>Follow your future stars</h3><p style="font-size:12px;color:var(--text-secondary);">Feature up to three signed clients. Their actual games, development and draft outlook determine the story.</p><button class="btn-action primary sm" onclick="switchTab('Market')">Browse Prospects</button></section>`;
       const cards = featured.map(c => {
         const timing = spotlightTiming(c), stage = timing.stage;
         const done = ["prep","strategy","setback"].filter(k => (c.agentCareerStory||{})[k]).length;
@@ -8224,13 +8223,7 @@
         const outlook = c.stage === 'Pro' || c.stage === 'Drafted' ? escapeHtml(c.stage) : `Round ${getProjectedDraftSlot(c,0).projRound} projection`;
         return `<div style="padding:11px 0;border-top:1px solid var(--border-color,#555)"><div class="line"><strong>${escapeHtml(c.name)} · ${escapeHtml(c.pos)}</strong><small>${done}/3 decisions</small></div><div style="font-size:12px;color:var(--text-secondary);margin:5px 0">${Math.round(Number(c.grade)||0)} OVR · ${Math.round(Number(c.potential)||0)} potential · ${outlook}</div><div style="font-size:12px;margin-bottom:8px">${latest ? `Latest: ${escapeHtml(latest.grade)} · ${escapeHtml(latest.stats || 'Game played')}` : 'Awaiting first simulated game'}</div><button class="btn-action ${timing.wait ? '' : 'primary'} sm" onclick="openAthleteHub('${c.id}')">Open Athlete Profile</button></div>`;
       }).join('');
-      return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · ${featured.length}/3</div><h3>Careers worth watching</h3><p style="font-size:12px;color:var(--text-secondary);">Potential is not a promise. Each athlete develops through the normal simulation.</p>${cards}${!state.prototypeStarterQBClaimed && state.prospects.filter(p=>p.signed).length < state.rosterCap ? `<button class="btn-action primary sm" onclick="enrollSpotlightQB()">Sign Micah — Free</button>` : ""}<button class="btn-action sm" onclick="openRisingStarPicker()">Choose featured clients</button></section>`;
-    }
-
-    function advanceToSpotlightCheckpoint() {
-      if (state.pendingEvent) { openEventModal(); return; }
-      // Never skip an existing event or deadline. This advances normal simulation only.
-      advanceDays(getDecisionAdvanceDays());
+      return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · ${featured.length}/3</div><h3>Careers worth watching</h3><p style="font-size:12px;color:var(--text-secondary);">Potential is not a promise. Each athlete develops through the normal simulation.</p>${cards}<button class="btn-action sm" onclick="openRisingStarPicker()">Choose featured clients</button></section>`;
     }
 
     function openCareerSpotlight(id) {
@@ -9108,6 +9101,7 @@
     }
 
     function openProspectDrawer(id) {
+    
       const raw = state.prospects.find(x => x.id === id);
       if (!raw) return;
       const p = ensureProspectPipelineFields(raw);
@@ -9126,10 +9120,14 @@
       const repLocked = state.reputation < minRep;
       const isNilOrCollege = p.pipelineType === "College" || (p.pipelineType === "Transfer Portal" && p.stage !== "Pro");
       const activeFeePct = isNilOrCollege ? getMarketingFeePct() : getProContractFeePct();
+      const isPro = p.stage === "Pro" || p.pipelineType === "Pro FA";
+      const pitchLabel = key => isPro
+        ? (key === "combine" ? "Contract Value & Guarantees" : key === "nil" ? "Contender Role & Ring Chase" : "Endorsements & Legacy")
+        : (key === "combine" ? "DPF Prep" : key === "nil" ? "NIL & Placement" : "Long-Term Development");
 
       openDrawer(`
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="eyebrow">PROSPECT EVALUATION</span>
+          <span class="eyebrow">${isPro ? "FREE AGENT EVALUATION" : "PROSPECT EVALUATION"}</span>
           <button type="button" class="btn-action sm" onclick="closeDrawer()">Close</button>
         </div>
         <div class="prospect-row">
@@ -9144,7 +9142,7 @@
           </div>
           <div class="prospect-grade">
             <strong class="font-mono-num" style="${!p.scouted ? "font-size:16px;" : ""}">${p.scouted ? p.grade : `${est.min}&ndash;${est.max}`}</strong>
-            <small>${p.scouted ? `Potential ${p.potential}` : "Est. OVR"}</small>
+            <small>${p.scouted ? (isPro ? "Veteran OVR" : `Potential ${p.potential}`) : "Est. OVR"}</small>
           </div>
         </div>
         <div class="card" style="border-color:var(--line-strong);padding:11px 12px;">
@@ -9155,7 +9153,7 @@
           </div>
           <p style="font-size:12px;color:var(--text-secondary);margin:9px 0 0;">${escapeHtml(p.priority || "Review the athlete's priorities before committing.")}</p>
           ${p.lastRecruitmentFeedback ? `<p style="font-size:11px;color:var(--status-warn);margin:6px 0;">Last meeting: ${escapeHtml(p.lastRecruitmentFeedback)}</p>` : ""}
-          <p style="font-size:11px;color:var(--accent-gold);margin:6px 0 0;">Best approach: ${prospectPitchFit(p, selectedPitchAngle).preferred.map(x => x === "combine" ? "DPF Prep" : x === "nil" ? "NIL & Placement" : "Long-Term Development").join(" / ")}</p>
+          <p style="font-size:11px;color:var(--accent-gold);margin:6px 0 0;">Best approach: ${prospectPitchFit(p, selectedPitchAngle).preferred.map(pitchLabel).join(" / ")}</p>
           ${repLocked || signedCount >= state.rosterCap || cdLeft > 0 || lowCapital ? `<p style="font-size:12px;color:var(--status-warn);margin:8px 0 0;">${repLocked ? `Requires ${minRep} reputation` : signedCount >= state.rosterCap ? "Roster full — upgrade HQ" : cdLeft > 0 ? `Pitch available in ${cdLeft} days` : `Requires ${fmtExact(stipendCost)} capital`}</p>` : ""}
           <button id="btn-pitch-prospect" type="button" class="btn-action primary" style="width:100%;margin-top:10px;" ${repLocked || signedCount >= state.rosterCap || cdLeft > 0 || lowCapital ? "disabled" : ""} onclick="pitchProspect('${p.id}', ${odds})">${stipendCost > 0 ? `Pitch Athlete · ${fmtExact(stipendCost)} Stipend` : `Pitch Athlete · ${activeFeePct}% Fee`}</button>
         </div>
@@ -9165,15 +9163,15 @@
           <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
             <div class="eyebrow">PITCH STRATEGY</div>
             <div id="pitch-angle-group" style="display:grid;grid-template-columns:1fr;gap:5px;">
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "combine" ? "primary" : ""}" data-angle="combine" onclick="selectPitchAngle('${p.id}', 'combine')" style="text-align:left;">DPF Prep</button>
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "nil" ? "primary" : ""}" data-angle="nil" onclick="selectPitchAngle('${p.id}', 'nil')" style="text-align:left;">NIL &amp; Placement</button>
-              <button type="button" class="btn-action sm ${selectedPitchAngle === "dev" ? "primary" : ""}" data-angle="dev" onclick="selectPitchAngle('${p.id}', 'dev')" style="text-align:left;">Long-Term Development</button>
+              <button type="button" class="btn-action sm ${selectedPitchAngle === "combine" ? "primary" : ""}" data-angle="combine" onclick="selectPitchAngle('${p.id}', 'combine')" style="text-align:left;">${pitchLabel("combine")}</button>
+              <button type="button" class="btn-action sm ${selectedPitchAngle === "nil" ? "primary" : ""}" data-angle="nil" onclick="selectPitchAngle('${p.id}', 'nil')" style="text-align:left;">${pitchLabel("nil")}</button>
+              <button type="button" class="btn-action sm ${selectedPitchAngle === "dev" ? "primary" : ""}" data-angle="dev" onclick="selectPitchAngle('${p.id}', 'dev')" style="text-align:left;">${pitchLabel("dev")}</button>
             </div>
             <div class="line"><span>Current Pitch Odds</span><strong id="prospect-pitch-odds">${odds}%</strong></div>
             <small id="prospect-pitch-fit" style="color:var(--accent-gold);">${prospectPitchFit(p, selectedPitchAngle).aligned ? "Matches athlete priorities" : "Does not match athlete priorities"}</small>
             <div class="line"><span>Production</span><strong>${p.scouted ? p.stats : "Private workout required"}</strong></div>
             <div class="line"><span>Scouting Trait</span><strong>${p.scouted ? (p.trait || "Clutch Performer") : "Hidden until scouted"}</strong></div>
-            <div class="line"><span>Draft / Class</span><strong>${p.pipelineType === "Draft Class" ? `Proj ${p.projRound} · ${p.combineStatus}` : (p.pipelineType === "Transfer Portal" ? `${p.eligibility} · ${p.portalPriority}` : `${p.classYear} · ${p.upsideCeiling} Upside`)}</strong></div>
+            <div class="line"><span>${isPro ? "Contract Status" : "Draft / Class"}</span><strong>${isPro ? `${escapeHtml(p.team || "Unrestricted FA")} · Age ${p.age}` : (p.pipelineType === "Draft Class" ? `Proj ${p.projRound} · ${p.combineStatus}` : (p.pipelineType === "Transfer Portal" ? `${p.eligibility} · ${p.portalPriority}` : `${p.classYear} · ${p.upsideCeiling} Upside`))}</strong></div>
             <div class="line"><span>Fee</span><strong>${activeFeePct}%</strong></div>
           </div>
         </details>
@@ -9379,68 +9377,7 @@
       }
     }
 
-    function pitchProspect(id, odds) {
-      const p = state.prospects.find(x => x.id === id);
-      if (!p || p.signed) return;
-      // Never trust a stale odds value from the button.
-      odds = computeProspectPitchOdds(p, selectedPitchAngle);
-      if (state.prospects.filter(x => x.signed).length >= state.rosterCap) { showNotice("Roster full — upgrade HQ before signing another client."); return; }
-      const minRep = getProspectMinReputation(p);
-      if (state.reputation < minRep) {
-        showNotice(`${p.name} requires ${minRep} Agency Reputation (current: ${state.reputation}).`);
-        return;
-      }
-      const today = getCurrentDayNumber();
-      if (p.pitchCooldownUntil && p.pitchCooldownUntil > today) {
-        showNotice(`${p.name} is in a ${p.pitchCooldownUntil - today}-day pitch cooldown.`);
-        return;
-      }
-      const stipendCost = p.pipelineType === "College" ? (p.stipend || 500) : 0;
-      if (stipendCost > 0 && state.capital < stipendCost) {
-        showNotice(`Insufficient capital (${fmtExact(stipendCost)} stipend required for College prospects).`);
-        return;
-      }
-      if (stipendCost > 0) {
-        state.capital -= stipendCost;
-        state.transactions.unshift({
-          date: getDateString(),
-          label: `College recruiting stipend: ${p.name}`,
-          amount: -stipendCost
-        });
-      }
-
-      const roll = Math.random() * 100;
-      if (roll <= odds) {
-        p.signed = true;
-        p.agentFee = p.askFee;
-        p.trust = 78;
-        p.pitchCooldownUntil = 0;
-        p.recruitmentPitch = selectedPitchAngle;
-        p.recruitmentFit = prospectPitchFit(p, selectedPitchAngle).aligned;
-        adjustAgencyReputation(4);
-        state.inbox.unshift({
-          id: `msg-sign-${p.id}`,
-          unread: true,
-          from: p.name,
-          date: getDateString(),
-          title: `${p.name} Signed Representation Agreement`,
-          body: `Standard Player Agent Contract executed at ${p.agentFee}% commission${stipendCost > 0 ? ` (${fmtExact(stipendCost)} upfront stipend)` : ""}. Open Clients to manage endorsements and contract negotiations.`
-        });
-        closeDrawer();
-        saveState();
-        renderAll();
-        showNotice(`${p.name} officially joined ${state.agencyName}!`);
-      } else {
-        p.pitchCooldownUntil = today + 14;
-        p.lastRecruitmentFeedback = prospectPitchFit(p, selectedPitchAngle).aligned ? "The athlete was interested but not ready to commit." : "Your pitch did not match what the athlete wanted.";
-        state.reputation = Math.max(1, state.reputation - 1);
-        closeDrawer();
-        saveState();
-        renderAll();
-        showNotice(`${p.name} declined. ${p.lastRecruitmentFeedback} Revisit in 14 days.`);
-      }
-    }
-
+    
     // Unified athlete hub: one location for football outlook, client intelligence, and history.
     function openAthleteHub(id, tab = 'career') {
       const c = state.prospects.find(x => String(x.id) === String(id) && x.signed);
@@ -9469,6 +9406,82 @@
         body = `${professionalHistory ? `<div class="card"><div class="eyebrow">PRO CAREER TIMELINE</div>${professionalHistory}</div>` : ''}${rookieHistory ? `<div class="card"><div class="eyebrow">PROFESSIONAL MILESTONES</div>${rookieHistory}</div>` : ''}<div class="card"><div class="eyebrow">CAREER JOURNAL</div>${entries}</div><div class="card"><div class="eyebrow">RECENT GAMES</div>${games||'<p style="font-size:12px">No games recorded yet.</p>'}</div><div class="card"><div class="eyebrow">RELATIONSHIP HISTORY</div>${relations||'<p style="font-size:12px">No conversations recorded yet.</p>'}</div>`;
       }
       openDrawer(`<div class="eyebrow">ATHLETE PROFILE</div><h2>${escapeHtml(c.name)}</h2><p style="font-size:12px;color:var(--text-secondary)">${escapeHtml(c.pos||'Athlete')} · ${escapeHtml(c.stage||'College')}</p>${nav}${body}<button class="btn-action sm" style="margin-top:12px" onclick="closeDrawer()">Close profile</button>`);
+    }
+function pitchProspect(id, odds) {
+      const p = state.prospects.find(x => x.id === id);
+      if (!p || p.signed) return;
+      // Never trust a stale odds value from the button.
+      odds = computeProspectPitchOdds(p, selectedPitchAngle);
+      if (state.prospects.filter(x => x.signed).length >= state.rosterCap) {
+        showNotice("Roster full — upgrade HQ before signing another client.");
+        return;
+      }
+      const minRep = getProspectMinReputation(p);
+      if (state.reputation < minRep) {
+        showNotice(`${p.name} requires ${minRep} Agency Reputation (current: ${state.reputation}).`);
+        return;
+      }
+      const today = getCurrentDayNumber();
+      if (p.pitchCooldownUntil && p.pitchCooldownUntil > today) {
+        showNotice(`${p.name} is in a ${p.pitchCooldownUntil - today}-day pitch cooldown.`);
+        return;
+      }
+      if ((p.pitchAttempts || 0) >= 3) {
+        showNotice(`${p.name} has already turned you down 3 times and isn't taking further meetings.`);
+        return;
+      }
+      const stipendCost = p.pipelineType === "College" ? (p.stipend || 500) : 0;
+      if (stipendCost > 0 && state.capital < stipendCost) {
+        showNotice(`Insufficient capital (${fmtExact(stipendCost)} stipend required for College prospects).`);
+        return;
+      }
+
+      p.pitchAttempts = (p.pitchAttempts || 0) + 1;
+      const roll = Math.random() * 100;
+      if (roll <= odds) {
+        if (stipendCost > 0) {
+          state.capital -= stipendCost;
+          state.transactions.unshift({
+            date: getDateString(),
+            label: `College recruiting stipend: ${p.name}`,
+            amount: -stipendCost
+          });
+        }
+        p.signed = true;
+        p.agentFee = p.askFee;
+        p.trust = 78;
+        p.pitchCooldownUntil = 0;
+        p.recruitmentPitch = selectedPitchAngle;
+        p.recruitmentFit = prospectPitchFit(p, selectedPitchAngle).aligned;
+        adjustAgencyReputation(4);
+        state.inbox.unshift({
+          id: `msg-sign-${p.id}`,
+          unread: true,
+          from: p.name,
+          date: getDateString(),
+          title: `${p.name} Signed Representation Agreement`,
+          body: `Standard Player Agent Contract executed at ${p.agentFee}% commission${stipendCost > 0 ? ` (${fmtExact(stipendCost)} upfront stipend)` : ""}. Open Clients to manage endorsements and contract negotiations.`
+        });
+        closeDrawer();
+        saveState();
+        renderAll();
+        showNotice(`${p.name} officially joined ${state.agencyName}!`);
+      } else {
+        p.pitchCooldownUntil = today + 14;
+        p.lastRecruitmentFeedback = prospectPitchFit(p, selectedPitchAngle).aligned
+          ? "The athlete was interested but not ready to commit."
+          : "Your pitch did not match what the athlete wanted.";
+        state.reputation = Math.max(1, state.reputation - 1);
+        closeDrawer();
+        saveState();
+        renderAll();
+        const triesLeft = 3 - p.pitchAttempts;
+        showNotice(
+          triesLeft > 0
+            ? `${p.name} declined. ${p.lastRecruitmentFeedback} Revisit in 14 days (${triesLeft} attempt${triesLeft === 1 ? "" : "s"} left).`
+            : `${p.name} declined and closed talks after 3 failed pitches.`
+        );
+      }
     }
 
     function openClientDrawer(id) {
@@ -11293,7 +11306,6 @@
       state.transactions = [{ date: "Y1 · Jan 15", label: "Founder seed capital", amount: state.capital }];
       state.started = true;
       state.tutorialSeen = false;
-      enrollSpotlightQB(); // Guaranteed introductory client; no recruitment roll.
       document.getElementById("launch-screen").classList.add("hidden");
       saveState();
       renderAll();
