@@ -7772,10 +7772,9 @@
       saveState(); renderAll();
       showNotice("Micah Reed joined your agency. Follow him in Rising Stars.");
     }
-
-    function renderSpotlightHtml() {
+function renderSpotlightHtml() {
       const featured = getRisingStars();
-      if (!featured.length) return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · 0/3</div><h3>Follow your future stars</h3><p style="font-size:12px;color:var(--text-secondary);">Feature up to three signed clients. Their actual games, development and draft outlook determine the story.</p><button class="btn-action primary sm" onclick="enrollSpotlightQB()" ${state.prototypeStarterQBClaimed || state.prospects.filter(p=>p.signed).length >= state.rosterCap ? "disabled" : ""}>${state.prototypeStarterQBClaimed ? "Sign a client in the Market" : "Sign Micah — Free"}</button></section>`;
+      if (!featured.length) return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · 0/3</div><h3>Follow your future stars</h3><p style="font-size:12px;color:var(--text-secondary);">Feature up to three signed clients. Their actual games, development and draft outlook determine the story.</p><button class="btn-action primary sm" onclick="switchTab('Market')">Browse Prospects</button></section>`;
       const cards = featured.map(c => {
         const timing = spotlightTiming(c), stage = timing.stage;
         const done = ["prep","strategy","setback"].filter(k => (c.agentCareerStory||{})[k]).length;
@@ -7783,13 +7782,7 @@
         const outlook = c.stage === 'Pro' || c.stage === 'Drafted' ? escapeHtml(c.stage) : `Round ${getProjectedDraftSlot(c,0).projRound} projection`;
         return `<div style="padding:11px 0;border-top:1px solid var(--border-color,#555)"><div class="line"><strong>${escapeHtml(c.name)} · ${escapeHtml(c.pos)}</strong><small>${done}/3 decisions</small></div><div style="font-size:12px;color:var(--text-secondary);margin:5px 0">${Math.round(Number(c.grade)||0)} OVR · ${Math.round(Number(c.potential)||0)} potential · ${outlook}</div><div style="font-size:12px;margin-bottom:8px">${latest ? `Latest: ${escapeHtml(latest.grade)} · ${escapeHtml(latest.stats || 'Game played')}` : 'Awaiting first simulated game'}</div><button class="btn-action ${timing.wait ? '' : 'primary'} sm" onclick="openAthleteHub('${c.id}')">Open Athlete Profile</button></div>`;
       }).join('');
-      return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · ${featured.length}/3</div><h3>Careers worth watching</h3><p style="font-size:12px;color:var(--text-secondary);">Potential is not a promise. Each athlete develops through the normal simulation.</p>${cards}${!state.prototypeStarterQBClaimed && state.prospects.filter(p=>p.signed).length < state.rosterCap ? `<button class="btn-action primary sm" onclick="enrollSpotlightQB()">Sign Micah — Free</button>` : ""}<button class="btn-action sm" onclick="openRisingStarPicker()">Choose featured clients</button></section>`;
-    }
-
-    function advanceToSpotlightCheckpoint() {
-      if (state.pendingEvent) { openEventModal(); return; }
-      // Never skip an existing event or deadline. This advances normal simulation only.
-      advanceDays(getDecisionAdvanceDays());
+      return `<section class="card" style="border-left:3px solid var(--accent-primary);"><div class="eyebrow">RISING STARS · ${featured.length}/3</div><h3>Careers worth watching</h3><p style="font-size:12px;color:var(--text-secondary);">Potential is not a promise. Each athlete develops through the normal simulation.</p>${cards}<button class="btn-action sm" onclick="openRisingStarPicker()">Choose featured clients</button></section>`;
     }
 
     function openCareerSpotlight(id) {
