@@ -2524,6 +2524,79 @@
   margin-top: 2px;
 }
 
+/* === Season Calendar Milestone Strip === */
+.milestone-strip-wrap {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  background: #14161A;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 10px;
+}
+
+.milestone-strip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #D4AF37;
+  font-weight: 700;
+}
+
+.milestone-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.milestone-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.milestone-chip {
+  flex: 0 0 auto;
+  min-width: 112px;
+  padding: 7px 10px;
+  background: #0A0B0D;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #E6E8EC;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.milestone-chip .ms-date {
+  font-size: 10px;
+  color: #9AA0A6;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.milestone-chip .ms-label {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.milestone-chip.is-next {
+  border-color: #D4AF37;
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.milestone-chip.is-next .ms-date {
+  color: #D4AF37;
+}
+
+.milestone-chip.is-done {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
 </style>
 </head>
 <body>
