@@ -4791,13 +4791,23 @@
         monthlyOverhead: 9800,
         maxContractFee: 3.0,
         scoutDiscount: 0.20,
+        nextUpgradeCost: 750000,
+        nextName: "Global Sports Empire"
+      },
+      4: {
+        tier: 4,
+        name: "Global Sports Empire",
+        maxClients: 15,
+        monthlyOverhead: 16500,
+        maxContractFee: 3.0,
+        scoutDiscount: 0.30,
         nextUpgradeCost: null,
         nextName: null
       }
     };
 
     function getHqConfig(tier = (typeof state !== "undefined" && state ? state.facilityTier : 1)) {
-      return HQ_TIERS[Math.min(3, Math.max(1, Number(tier) || 1))];
+      return HQ_TIERS[Math.min(4, Math.max(1, Number(tier) || 1))];
     }
 
     function getScoutCost() {
@@ -6354,7 +6364,8 @@
         repDelta = 1;
         brandDelta = -4;
         appliedWeeks = pendingWeeks;
-        summary = `Distanced agency from ${c.name}'s ${arch.kicker.toLowerCase()} ($0, -14% Trust${appliedWeeks > 0 ? `, ${appliedWeeks}-wk suspension` : ""}).`;
+        const droppedSponsor = Array.isArray(c.sponsors) && c.sponsors.length ? c.sponsors.pop() : null;
+        summary = `Distanced agency from ${c.name}'s ${arch.kicker.toLowerCase()} ($0, -14% Trust${appliedWeeks > 0 ? `, ${appliedWeeks}-wk suspension` : ""}${droppedSponsor ? `, ${droppedSponsor} pulled sponsorship` : ""}).`;
       }
 
       if (cost > 0) {
@@ -8864,6 +8875,7 @@ function renderSpotlightHtml() {
       `;
     }
 
+    let lastRenderedKpi = { capital: null, reputation: null };
     function renderHQ() {
       const signed = state.prospects.filter(p => p.signed);
       const unsignedTargets = state.prospects
@@ -8908,18 +8920,27 @@ function renderSpotlightHtml() {
         </div>
 
         <section class="exec-kpis">
-          <div class="exec-kpi gold">
-            <small>Capital</small>
+          ${(() => {
+            const capDelta = lastRenderedKpi.capital !== null ? state.capital - lastRenderedKpi.capital : 0;
+            const repDelta = lastRenderedKpi.reputation !== null ? state.reputation - lastRenderedKpi.reputation : 0;
+            lastRenderedKpi.capital = state.capital;
+            lastRenderedKpi.reputation = state.reputation;
+            const capBorder = capDelta > 0 ? "border-color:#D4AF37;box-shadow:0 0 12px rgba(212,175,55,0.28);" : (capDelta < 0 ? "border-color:var(--status-bad);" : "");
+            const repBorder = repDelta > 0 ? "border-color:#D4AF37;box-shadow:0 0 12px rgba(212,175,55,0.28);" : (repDelta < 0 ? "border-color:var(--status-bad);" : "");
+            return `
+          <div class="exec-kpi gold" style="${capBorder}">
+            <small>Capital${capDelta !== 0 ? ` (${capDelta > 0 ? "+" : ""}${fmtMoney(capDelta)})` : ""}</small>
             <strong>${fmtExact(state.capital)}</strong>
           </div>
           <div class="exec-kpi">
             <small>Roster</small>
             <strong>${signed.length}/${state.rosterCap}</strong>
           </div>
-          <div class="exec-kpi">
-            <small>Reputation</small>
+          <div class="exec-kpi" style="${repBorder}">
+            <small>Reputation${repDelta !== 0 ? ` (${repDelta > 0 ? "+" : ""}${repDelta})` : ""}</small>
             <strong>${state.reputation}</strong>
-          </div>
+          </div>`;
+          })()}
         </section>
 
         <section class="exec-section">
@@ -9538,12 +9559,17 @@ function renderSpotlightHtml() {
       const picks = Math.max(0, Number(stats.draftPicks) || 0);
       const crowns = Math.max(0, Number(stats.crownWins) || 0);
       const rep = Math.max(0, Number(state.reputation) || 0);
+      const volume = Math.max(0, Number(stats.contractVolume) || 0);
+      const stakes = (state.ownedStakes || []).length;
       const milestones = [
         {name: "First Client", done: signed >= 1, detail: "Represent your first athlete", benefit: "Client career management unlocked"},
         {name: "Proven Negotiator", done: deals >= 3, detail: `${deals}/3 deals closed`, benefit: "Agency track record established"},
         {name: "Draft-Day Presence", done: picks >= 1, detail: `${picks}/1 DPF draft picks`, benefit: "Draft credentials established"},
         {name: "Trusted Agency", done: rep >= 50, detail: `${rep}/50 reputation`, benefit: "Elite prospects can consider your agency"},
-        {name: "Championship Pedigree", done: crowns >= 1, detail: `${crowns}/1 Dominion Crown wins`, benefit: "Championship legacy recorded"}
+        {name: "Championship Pedigree", done: crowns >= 1, detail: `${crowns}/1 Dominion Crown wins`, benefit: "Championship legacy recorded"},
+        {name: "$100M Deal Maker", done: volume >= 100000000, detail: `${fmtMoney(volume)} / $100M volume`, benefit: "National power-broker status"},
+        {name: "Franchise Partner", done: stakes >= 1, detail: `${stakes}/1 DPF equity stakes`, benefit: "Weekly franchise dividend stream"},
+        {name: "Global Sports Empire", done: (state.facilityTier || 1) >= 4, detail: `HQ Tier ${state.facilityTier || 1}/4`, benefit: "15 roster slots & 30% scout discount"}
       ];
       const completed = milestones.filter(m => m.done).length;
       const next = milestones.find(m => !m.done);
