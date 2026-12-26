@@ -4030,7 +4030,7 @@
   ]);
   // Additional existing handlers are discovered from the game's own static templates
   // during build; no handler name or arbitrary JavaScript from save data is trusted.
-  const extraFns = new Set(['advanceDays','advanceToNextDecision','buyFranchiseStake','closeDrawer','continueExistingCareer','copyCareerJson','cutdownAction','cutdownFinalizeRecap','cutdownSimulateFinal','deleteCareerSave','dismissOnboardingHint','dominionCrownFinalize','downloadCloudflareZip','draftAdvancePick','draftFinalizeRecap','draftIntervene','draftJumpToNextClient','draftStartTicker','enrollSpotlightQB','executeSponsorDeal','extendClientContract','faAcceptOffer','faFinalizeRecap','faPitTeams','faPushSecurity','faSkipClient','finishTutorial','importCareerJson','listenToClient','markAllInboxRead','markMessageRead','milestoneViewLegacy','openAthleteHub','openAwardsDrawer','openClientConversation','openClientDrawer','openDpfLoreDrawer','openImportExportDrawer','openInboxArchive','openMenuDrawer','openNegotiationDrawer','openNewsDrawer','openProspectDrawer','openRisingStarPicker','openRivalsDrawer','openSponsorPitchDrawer','openTransferPitchDrawer','openTutorialDrawer','openWeeklyLogDrawer','stepRecruitmentFee','setRecruitmentCash','submitRecruitmentOffer','acceptRecruitmentCounter','walkRecruitment','poachRivalTarget','releaseClient','resetCareer','resetRecruitingBoardFilters','resolveAlertPopup','resolveCareerSpotlight','resolveLegalCrisisChoice','respondNegotiationCounter','returnToTitleMenu','runProDayCombine','scoutProspect','selectRisingStar','setClientCareerPlan','setClientPerfView','setClientSubTab','setMarketPosFilter','setMarketSortBy','setMarketStageFilter','setMarketSubTab','setTheme','showNewCareerSetup','showNextCareerMilestone','showTitleHome','stepNeg','submitNegotiationOffer','submitTransferPortalPitch','switchTab','toggleAutoCheckIn','toggleHireStaff','toggleMarketQuickFilter','tradeDeadlineAction','tradeDeadlineFinalize','trainingCampFinalize','trainingCampResolve','triggerClientHoldout','updateNegSlider','upgradeOffice']);
+  const extraFns = new Set(['advanceDays','advanceToNextDecision','buyFranchiseStake','closeDrawer','continueExistingCareer','copyCareerJson','cutdownAction','cutdownFinalizeRecap','cutdownSimulateFinal','deleteCareerSave','dismissOnboardingHint','dominionCrownFinalize','downloadCloudflareZip','draftAdvancePick','draftFinalizeRecap','draftIntervene','draftJumpToNextClient','draftStartTicker','enrollSpotlightQB','executeSponsorDeal','extendClientContract','faAcceptOffer','faFinalizeRecap','faPitTeams','faPushSecurity','faSkipClient','finishTutorial','importCareerJson','listenToClient','markAllInboxRead','markMessageRead','milestoneViewLegacy','openAthleteHub','openAwardsDrawer','openClientConversation','openClientDrawer','openDpfLoreDrawer','openImportExportDrawer','openInboxArchive','openMenuDrawer','openNegotiationDrawer','openNewsDrawer','openProspectDrawer','openRisingStarPicker','openRivalsDrawer','openSponsorPitchDrawer','openTransferPitchDrawer','openTutorialDrawer','openWeeklyLogDrawer','stepRecruitmentFee','setRecruitmentCash','submitRecruitmentOffer','acceptRecruitmentCounter','walkRecruitment','poachRivalTarget','releaseClient','resetCareer','resetRecruitingBoardFilters','resolveAlertPopup','resolveCareerSpotlight','resolveLegalCrisisChoice','respondNegotiationCounter','returnToTitleMenu','runProDayCombine','scoutProspect','selectRisingStar','setClientCareerPlan','setClientPerfView','setClientSubTab','setMarketPosFilter','setMarketSearchQuery','setMarketSortBy','setMarketStageFilter','setMarketSubTab','setTheme','showNewCareerSetup','showNextCareerMilestone','showTitleHome','stepNeg','submitNegotiationOffer','submitTransferPortalPitch','switchTab','toggleAutoCheckIn','toggleHireStaff','toggleMarketQuickFilter','tradeDeadlineAction','tradeDeadlineFinalize','trainingCampFinalize','trainingCampResolve','triggerClientHoldout','updateNegSlider','upgradeOffice']);
   const safeFn = name => allowedFns.has(name) || extraFns.has(name);
   function safeHandler(code) {
     if (typeof code !== 'string' || code.length > 220) return false;
@@ -8850,7 +8850,7 @@ function renderSpotlightHtml() {
               const border = isActive ? "#D4AF37" : (isDone ? "rgba(212,175,55,0.28)" : "rgba(255,255,255,0.08)");
               const badge = isDone ? "DONE" : (isActive ? (msDay === curDay ? "TODAY" : `IN ${msDay - curDay}D`) : "UPCOMING");
               return `
-                <div style="flex:0 0 auto;min-width:104px;padding:8px 10px;border-radius:10px;background:${bg};border:1px solid ${border};opacity:${isDone ? "0.72" : "1"};">
+                <div ${isActive ? 'onclick="advanceToNextDecision()" role="button" tabindex="0"' : ""} style="flex:0 0 auto;min-width:104px;padding:8px 10px;border-radius:10px;background:${bg};border:1px solid ${border};opacity:${isDone ? "0.72" : "1"};${isActive ? "cursor:pointer;" : ""}">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.06em;color:${isActive ? "#D4AF37" : "#8E95A2"};text-transform:uppercase;">${ms.date}</span>
                     <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;color:${isActive ? "#D4AF37" : (isDone ? "#9CA3AF" : "#6B7280")};">${badge}</span>
@@ -8976,7 +8976,7 @@ function renderSpotlightHtml() {
                   </div>
                 </div>
                 <div class="exec-slide-foot">
-                  <span>${t.signed ? `TRUST ${t.trust}%` : (t.scouted ? 'SCOUTED PROSPECT' : 'AVAILABLE PROSPECT')}</span>
+                  <span>${t.signed ? ((Number(t.suspendedWeeks) || 0) > 0 ? `<strong style="color:var(--status-bad);">SUSPENDED (${Number(t.suspendedWeeks)}W)</strong>` : `TRUST ${t.trust}%`) : (t.scouted ? 'SCOUTED PROSPECT' : 'AVAILABLE PROSPECT')}</span>
                   <span style="color:#E2C98A;font-weight:700;">${t.signed ? 'CAREER PROFILE &rsaquo;' : 'MEET &rsaquo;'}</span>
                 </div>
               </article>
@@ -9143,6 +9143,8 @@ function renderSpotlightHtml() {
           if (posFilter !== "All" && p.pos !== posFilter) return false;
           const rivalDays = typeof p.rivalDaysLeft === "number" ? p.rivalDaysLeft : 35;
           if (quickFilter === "scouted" && !p.scouted) return false;
+          const q = String(marketSearchQuery || "").trim().toLowerCase();
+          if (q && !`${p.name} ${p.pos} ${p.team}`.toLowerCase().includes(q)) return false;
 
           return true;
         })
@@ -9198,14 +9200,23 @@ function renderSpotlightHtml() {
       }).join("");
     }
 
+    let marketSearchQuery = "";
+    function setMarketSearchQuery(val) {
+      marketSearchQuery = String(val || "");
+      const listEl = document.getElementById("market-prospect-list");
+      if (listEl) listEl.innerHTML = renderMarketProspectListHtml(state.marketStageFilter || "All");
+    }
+
     function renderRecruitingBoardControlsHtml(pipeFilter) {
       const positions = ["All", "QB", "WR", "RB", "EDGE", "DB", "OT", "LB", "TE"];
       const posFilter = state.marketPosFilter || "All";
       const quickFilter = state.marketQuickFilter || "All";
       const sortBy = state.marketSortBy || "grade";
+      const searchBar = `<input type="search" value="${escapeHtml(marketSearchQuery)}" oninput="setMarketSearchQuery(this.value)" placeholder="Search prospect, position, or school..." aria-label="Search prospects" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px 11px;border-radius:8px;background:#0A0B0D;border:1px solid rgba(212,175,55,0.28);color:#F5F6F8;font-size:12.5px;" />`;
 
       return `
         <div id="market-board-controls" class="board-deck">
+          ${searchBar}
           <div class="chip-strip" aria-label="Position filter">
             ${positions.map(pos => `
               <button type="button" class="chip-btn ${posFilter === pos ? "selected" : ""}" onclick="setMarketPosFilter('${pos}')">
@@ -10127,11 +10138,19 @@ function renderSpotlightHtml() {
     function openClientDrawer(id) {
       const c = state.prospects.find(x => x.id === id);
       if (!c) return;
+      const signed = state.prospects.filter(x => x.signed);
+      const curIdx = signed.findIndex(x => x.id === c.id);
+      const prevId = signed.length > 1 && curIdx >= 0 ? signed[(curIdx - 1 + signed.length) % signed.length].id : null;
+      const nextId = signed.length > 1 && curIdx >= 0 ? signed[(curIdx + 1) % signed.length].id : null;
       const suspWeeks = Number(c.suspendedWeeks) || 0;
       openDrawer(`
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="eyebrow">CLIENT DOSSIER</span>
-          <button type="button" class="btn-action sm" onclick="closeDrawer()">Close</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="eyebrow">CLIENT DOSSIER${signed.length > 1 && curIdx >= 0 ? ` &middot; ${curIdx + 1}/${signed.length}` : ""}</span>
+          <div style="display:flex;gap:4px;">
+            ${prevId ? `<button type="button" class="btn-action sm" onclick="openClientDrawer('${prevId}')">&lsaquo; Prev</button>` : ""}
+            ${nextId ? `<button type="button" class="btn-action sm" onclick="openClientDrawer('${nextId}')">Next &rsaquo;</button>` : ""}
+            <button type="button" class="btn-action sm" onclick="closeDrawer()">Close</button>
+          </div>
         </div>
         <div class="prospect-row">
           ${silhouetteSvg(c.pos, 40, c.name)}
@@ -10147,6 +10166,12 @@ function renderSpotlightHtml() {
             <strong class="font-mono-num">${c.grade}</strong>
             <small>OVR</small>
           </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 4px;">
+          ${c.stage !== "Draft prospect"
+            ? `<button type="button" class="btn-action primary sm" onclick="openNegotiationDrawer('${c.id}')">Contract / NIL Desk</button>`
+            : `<button type="button" class="btn-action primary sm" onclick="openAthleteHub('${c.id}')">Career &amp; Draft Hub</button>`}
+          <button type="button" class="btn-action sm" onclick="openClientConversation('${c.id}')">${c.careerPlan ? "Career Plan" : "Set Career Plan"}</button>
         </div>
         ${renderClientPerformanceHtml(c)}
         <div class="card">
