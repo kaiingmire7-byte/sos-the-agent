@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-agent-theme="obsidian" style=""><head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Sides of Sunday: The Agent</title>
   <link rel="manifest" href="./manifest.json">
@@ -605,7 +606,7 @@
     }
 
     button.btn-action {
-      min-height: 42px;
+      min-height: 44px;
       padding: 9px 12px;
       border-radius: 7px;
       font-family: inherit;
@@ -1254,13 +1255,15 @@
       max-width: 440px;
       max-height: 90dvh;
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       background: linear-gradient(180deg, #161B26 0%, #0F131B 100%);
       color: var(--text-primary);
       border-top: 1px solid rgba(212, 184, 118, 0.45);
       border-left: 1px solid rgba(255, 255, 255, 0.06);
       border-right: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 16px 16px 0 0;
-      padding: 12px 15px 28px;
+      padding: 12px 15px max(28px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -2809,7 +2812,7 @@
         <div class="exec-section" style="border-bottom:0;padding-bottom:10px;">
           <div class="exec-section-head" style="margin-bottom:0;">
             <span class="eyebrow">${signed.length ? "YOUR ATHLETES" : "PROSPECTS TO WATCH"}</span>
-            <button type="button" onclick="switchTab(signed.length ? 'Clients' : 'Market')" style="background:none;border:0;color:#D4B876;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;cursor:pointer;">VIEW ALL ›</button>
+            <button type="button" onclick="switchTab('Market')" style="background:none;border:0;color:#D4B876;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;cursor:pointer;">VIEW ALL ›</button>
           </div>
         </div>
 
@@ -3977,6 +3980,7 @@
       <button type="button" data-tab="Clients">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"></circle><path d="M4 21v-3a8 8 0 0 1 16 0v3"></path></svg>
         <span>Clients</span>
+        <span id="clients-badge" class="nav-badge hidden">0</span>
       </button>
       <button type="button" data-tab="Market">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 6 6"></path></svg>
@@ -4026,7 +4030,7 @@
   ]);
   // Additional existing handlers are discovered from the game's own static templates
   // during build; no handler name or arbitrary JavaScript from save data is trusted.
-  const extraFns = new Set(['advanceDays','advanceToNextDecision','buyFranchiseStake','closeDrawer','continueExistingCareer','copyCareerJson','cutdownAction','cutdownFinalizeRecap','cutdownSimulateFinal','deleteCareerSave','dominionCrownFinalize','downloadCloudflareZip','draftAdvancePick','draftFinalizeRecap','draftIntervene','draftJumpToNextClient','draftStartTicker','enrollSpotlightQB','executeSponsorDeal','extendClientContract','faAcceptOffer','faFinalizeRecap','faPitTeams','faPushSecurity','faSkipClient','finishTutorial','importCareerJson','listenToClient','markAllInboxRead','markMessageRead','milestoneViewLegacy','openAthleteHub','openAwardsDrawer','openClientConversation','openClientDrawer','openDpfLoreDrawer','openImportExportDrawer','openInboxArchive','openMenuDrawer','openNegotiationDrawer','openNewsDrawer','openProspectDrawer','openRisingStarPicker','openRivalsDrawer','openSponsorPitchDrawer','openTransferPitchDrawer','openTutorialDrawer','openWeeklyLogDrawer','stepRecruitmentFee','setRecruitmentCash','submitRecruitmentOffer','acceptRecruitmentCounter','walkRecruitment','poachRivalTarget','releaseClient','resetCareer','resetRecruitingBoardFilters','resolveAlertPopup','resolveCareerSpotlight','respondNegotiationCounter','returnToTitleMenu','runProDayCombine','scoutProspect','selectRisingStar','setClientCareerPlan','setClientSubTab','setMarketPosFilter','setMarketSortBy','setMarketStageFilter','setMarketSubTab','setTheme','showNewCareerSetup','showNextCareerMilestone','showTitleHome','stepNeg','submitNegotiationOffer','submitTransferPortalPitch','switchTab','toggleAutoCheckIn','toggleHireStaff','toggleMarketQuickFilter','tradeDeadlineAction','tradeDeadlineFinalize','trainingCampFinalize','trainingCampResolve','triggerClientHoldout','updateNegSlider','upgradeOffice']);
+  const extraFns = new Set(['advanceDays','advanceToNextDecision','buyFranchiseStake','closeDrawer','continueExistingCareer','copyCareerJson','cutdownAction','cutdownFinalizeRecap','cutdownSimulateFinal','deleteCareerSave','dismissOnboardingHint','dominionCrownFinalize','downloadCloudflareZip','draftAdvancePick','draftFinalizeRecap','draftIntervene','draftJumpToNextClient','draftStartTicker','enrollSpotlightQB','executeSponsorDeal','extendClientContract','faAcceptOffer','faFinalizeRecap','faPitTeams','faPushSecurity','faSkipClient','finishTutorial','importCareerJson','listenToClient','markAllInboxRead','markMessageRead','milestoneViewLegacy','openAthleteHub','openAwardsDrawer','openClientConversation','openClientDrawer','openDpfLoreDrawer','openImportExportDrawer','openInboxArchive','openMenuDrawer','openNegotiationDrawer','openNewsDrawer','openProspectDrawer','openRisingStarPicker','openRivalsDrawer','openSponsorPitchDrawer','openTransferPitchDrawer','openTutorialDrawer','openWeeklyLogDrawer','stepRecruitmentFee','setRecruitmentCash','submitRecruitmentOffer','acceptRecruitmentCounter','walkRecruitment','poachRivalTarget','releaseClient','resetCareer','resetRecruitingBoardFilters','resolveAlertPopup','resolveCareerSpotlight','resolveLegalCrisisChoice','respondNegotiationCounter','returnToTitleMenu','runProDayCombine','scoutProspect','selectRisingStar','setClientCareerPlan','setClientPerfView','setClientSubTab','setMarketPosFilter','setMarketSortBy','setMarketStageFilter','setMarketSubTab','setTheme','showNewCareerSetup','showNextCareerMilestone','showTitleHome','stepNeg','submitNegotiationOffer','submitTransferPortalPitch','switchTab','toggleAutoCheckIn','toggleHireStaff','toggleMarketQuickFilter','tradeDeadlineAction','tradeDeadlineFinalize','trainingCampFinalize','trainingCampResolve','triggerClientHoldout','updateNegSlider','upgradeOffice']);
   const safeFn = name => allowedFns.has(name) || extraFns.has(name);
   function safeHandler(code) {
     if (typeof code !== 'string' || code.length > 220) return false;
@@ -4043,7 +4047,6 @@
     if (!v || /[\u0000-\u001f]/.test(v)) return false;
     if (v.startsWith('#') || v.startsWith('./') || v.startsWith('../') || v.startsWith('/')) return !v.startsWith('//');
     if (attr === 'href' && /^(?:https?:|mailto:)/i.test(v)) return true;
-    if (attr === 'src' && /^https:\/\//i.test(v)) return true;
     return false;
   }
   function clean(markup) {
@@ -4067,7 +4070,7 @@
     return desc.get.call(parsed.body);
   }
   Object.defineProperty(Element.prototype, 'innerHTML', {
-    configurable: true, enumerable: desc.enumerable,
+    configurable: false, enumerable: desc.enumerable,
     get: function () { return desc.get.call(this); },
     set: function (markup) { return desc.set.call(this, clean(markup)); }
   });
@@ -4574,10 +4577,10 @@
     ];
 
     const STAFF_ROLES = [
-      { key: "scout", title: "Lead Talent Scout", salary: 4800, desc: "Uncovers hidden prospect attributes and supports scouting coverage." },
-      { key: "contracts", title: "Senior Contract Counsel", salary: 6200, desc: "Increases team contract leverage and unlocks higher guaranteed money." },
-      { key: "marketing", title: "Brand & NIL Director", salary: 5200, desc: "Boosts sponsorship payouts by +15% and automates client brand appearances." },
-      { key: "dev", title: "Player Development Coach", salary: 4600, desc: "Accelerates client ability growth during offseason & combine prep." }
+      { key: "scout", title: "Lead Talent Scout", salary: 6200, desc: "Uncovers hidden prospect attributes and supports scouting coverage." },
+      { key: "contracts", title: "Senior Contract Counsel", salary: 8000, desc: "Increases team contract leverage and unlocks higher guaranteed money." },
+      { key: "marketing", title: "Brand & NIL Director", salary: 6800, desc: "Boosts sponsorship payouts by +15% and automates client brand appearances." },
+      { key: "dev", title: "Player Development Coach", salary: 6000, desc: "Accelerates client ability growth during offseason & combine prep." }
     ];
 
     const INITIAL_PROSPECTS = [
@@ -4768,7 +4771,7 @@
         monthlyOverhead: 2800,
         maxContractFee: 1.25,
         scoutDiscount: 0,
-        nextUpgradeCost: 85000,
+        nextUpgradeCost: 110000,
         nextName: "Boutique Firm"
       },
       2: {
@@ -4778,7 +4781,7 @@
         monthlyOverhead: 5600,
         maxContractFee: 2.0,
         scoutDiscount: 0.20,
-        nextUpgradeCost: 240000,
+        nextUpgradeCost: 310000,
         nextName: "Powerhouse Agency"
       },
       3: {
@@ -4931,12 +4934,23 @@
     }
 
     function defaultState() {
-      const prospects = JSON.parse(JSON.stringify(INITIAL_PROSPECTS)).map((p, idx) => ensureProspectPipelineFields(p, idx));
+      const prospects = JSON.parse(JSON.stringify(INITIAL_PROSPECTS)).map((p, idx) => {
+        const rec = ensureProspectPipelineFields(p, idx);
+        rec.weeklyLog = Array.isArray(rec.weeklyLog) ? rec.weeklyLog : [];
+        rec.suspendedWeeks = Number(rec.suspendedWeeks) || 0;
+        if (idx < 3) {
+          rec.signed = true;
+          rec.trust = Math.max(76, Number(rec.trust) || 78);
+          rec.agentFee = rec.agentFee || 2.0;
+        }
+        return rec;
+      });
 
       return {
         schemaVersion: SCHEMA_VERSION,
         leagueRoster: "founding",
         started: false,
+        onboardingDismissed: false,
         theme: "obsidian",
         agencyName: "OP SPORTS",
         hqCity: DEFAULT_HQ_CITY,
@@ -5065,6 +5079,7 @@
       if (candidate.prospects.length > 20000 || candidate.inbox.length > 100000) throw new Error("Save exceeds supported limits.");
       for (const prospect of candidate.prospects) {
         if (!prospect || typeof prospect !== "object" || Array.isArray(prospect) || typeof prospect.name !== "string") throw new Error("Invalid athlete record.");
+        if (prospect.id != null && (typeof prospect.id !== "string" || !/^[\w-]+$/.test(prospect.id))) throw new Error("Invalid athlete identifier.");
       }
       return candidate;
     }
@@ -5087,8 +5102,11 @@
       if (!migrated.marketPosFilter) migrated.marketPosFilter = "All";
       if (!migrated.marketQuickFilter || migrated.marketQuickFilter === "urgent") migrated.marketQuickFilter = "All";
       if (!["grade", "available"].includes(migrated.marketSortBy)) migrated.marketSortBy = "grade";
+      migrated.onboardingDismissed = typeof parsed.onboardingDismissed === "boolean" ? parsed.onboardingDismissed : Boolean(parsed.started);
       migrated.prospects = migrated.prospects.map((p, idx) => {
         const record = ensureProspectPipelineFields(p, idx);
+        if (!Array.isArray(record.weeklyLog)) record.weeklyLog = [];
+        if (!Number.isFinite(Number(record.suspendedWeeks))) record.suspendedWeeks = 0;
         if (Object.hasOwn(LEGACY_COLLEGE_NAMES, record.team)) record.team = LEGACY_COLLEGE_NAMES[record.team];
         if (record.teamCooldowns && typeof record.teamCooldowns === "object") {
           for (const [oldId, newId] of Object.entries(LEGACY_COLLEGE_IDS)) {
@@ -5348,15 +5366,17 @@
           <p style="margin:0;font-size:12px;color:var(--text-secondary);">Pay a rival buyout to flip a high-grade prospect onto your board (${signedCount}/${state.rosterCap} roster slots used).</p>
           ${availableToPoach.map(p => {
             const buyout = 6500 + Math.max(0, p.grade - 80) * 900;
-            const canBuy = signedCount < state.rosterCap && state.capital >= buyout;
+            const minRep = getProspectMinReputation(p);
+            const repOk = state.reputation >= minRep;
+            const canBuy = signedCount < state.rosterCap && state.capital >= buyout && repOk;
             return `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);">
                 <div>
                   <strong style="font-size:13px;">${escapeHtml(p.name)} (${p.pos} &middot; ${p.grade} OVR)</strong>
-                  <small style="display:block;color:var(--text-secondary);">Buyout: ${fmtExact(buyout)}</small>
+                  <small style="display:block;color:var(--text-secondary);">Buyout: ${fmtExact(buyout)}${minRep > 0 ? ` &middot; Min ${minRep} Rep` : ""}</small>
                 </div>
                 <button type="button" class="btn-action sm primary" ${canBuy ? "" : "disabled"} onclick="poachRivalTarget('${p.id}', ${buyout})">
-                  Flip Client
+                  ${repOk ? "Flip Client" : `Needs ${minRep} Rep`}
                 </button>
               </div>
             `;
@@ -5368,7 +5388,8 @@
     function poachRivalTarget(prospectId, buyout) {
       const p = state.prospects.find(x => x.id === prospectId);
       const signedCount = state.prospects.filter(x => x.signed).length;
-      if (!p || signedCount >= state.rosterCap || state.capital < buyout) return;
+      const minRep = getProspectMinReputation(p);
+      if (!p || signedCount >= state.rosterCap || state.capital < buyout || state.reputation < minRep) return;
       state.capital -= buyout;
       p.signed = true;
       p.agentFee = p.askFee || 2.5;
@@ -5376,7 +5397,7 @@
       p.trust = 74;
       adjustAgencyReputation(3);
       const topRival = (state.rivalAgencies || [])[0];
-      if (topRival) topRival.poaches = (topRival.poaches || 0) + 1;
+      if (topRival) topRival.rep = Math.max(10, (topRival.rep || 20) - 3);
       state.transactions.unshift({
         date: getDateString(),
         label: `Rival buyout: ${p.name}`,
@@ -5536,6 +5557,58 @@
       return pool.slice(0, 2);
     }
 
+    const GRADE_POINTS = Object.freeze({ "A+": 12, "A": 11, "A-": 10, "B+": 9, "B": 8, "B-": 7, "C+": 6, "C": 5, "C-": 4, "D": 2, "F": 0 });
+    function pointsToLetterGrade(pts) {
+      if (pts >= 11.5) return "A+";
+      if (pts >= 10.5) return "A";
+      if (pts >= 9.5) return "A-";
+      if (pts >= 8.5) return "B+";
+      if (pts >= 7.5) return "B";
+      if (pts >= 6.5) return "B-";
+      if (pts >= 5.5) return "C+";
+      if (pts >= 4.5) return "C";
+      if (pts >= 3.2) return "C-";
+      if (pts >= 1.5) return "D";
+      return "F";
+    }
+    function getSeasonPerfSummary(c) {
+      const log = Array.isArray(c?.weeklyLog) ? c.weeklyLog : [];
+      const played = log.filter(e => e && e.grade && Object.prototype.hasOwnProperty.call(GRADE_POINTS, e.grade));
+      if (!played.length) return { seasonGrade: "—", avgPoints: null, gamesPlayed: 0, latestStats: "", status: (c?.suspendedWeeks || 0) > 0 ? "Suspended" : "No games logged" };
+      const avg = played.reduce((sum, e) => sum + GRADE_POINTS[e.grade], 0) / played.length;
+      return {
+        seasonGrade: pointsToLetterGrade(avg),
+        avgPoints: avg,
+        gamesPlayed: played.length,
+        latestStats: played[0].stats || "",
+        status: (c?.suspendedWeeks || 0) > 0 ? "Suspended" : (log[0]?.status || "Consistent")
+      };
+    }
+    function pickWeeklyOpponent(c, weekNum) {
+      const pool = c.stage === "Pro" ? getDpfTeams() : COLLEGES;
+      if (!pool || !pool.length) return "League Rival";
+      const seed = (Number(weekNum) || 1) * 7 + (state.year || 1) * 3 + String(c.id || "").length;
+      for (let offset = 0; offset < pool.length; offset++) {
+        const opp = pool[(seed + offset) % pool.length];
+        if (opp && opp.name && opp.name !== c.team) return opp.code || opp.name;
+      }
+      return pool[0].code || pool[0].name;
+    }
+    function recordClientWeeklyLog(c, entry) {
+      if (!c) return;
+      c.weeklyLog = Array.isArray(c.weeklyLog) ? c.weeklyLog : [];
+      c.weeklyLog.unshift({
+        year: state.year,
+        week: entry.week,
+        opponent: entry.opponent || "OPP",
+        stats: entry.stats || "—",
+        grade: entry.grade || "—",
+        trend: entry.trend || "—",
+        status: entry.status || "Consistent"
+      });
+      if (c.weeklyLog.length > 8) c.weeklyLog.length = 8;
+    }
+
     function runSundayGameWeekPulse() {
       const signed = state.prospects.filter(p => p.signed);
       if (!signed.length) return null;
@@ -5546,6 +5619,7 @@
       let totalInstallmentPayout = 0;
 
       signed.forEach(c => {
+        if ((c.suspendedWeeks || 0) > 0) return;
         if ((c.installmentPool || 0) > 0 && (c.installmentWeeksLeft || 0) > 0) {
           const payout = c.installmentWeeksLeft <= 1
             ? Math.round(c.installmentPool)
@@ -5599,6 +5673,20 @@
       // Weekly performances build development XP; a single good game cannot award an OVR point.
       const weekEntries = [];
       signed.forEach((c, idx) => {
+        const opp = pickWeeklyOpponent(c, weekNum);
+        if ((c.suspendedWeeks || 0) > 0) {
+          c.suspendedWeeks = Math.max(0, Number(c.suspendedWeeks) - 1);
+          recordClientWeeklyLog(c, { week: weekNum, opponent: opp, stats: "Suspended (0 snaps)", grade: "—", trend: "—", status: "Suspended" });
+          weekEntries.push({ id: c.id, name: c.name, pos: c.pos, grade: "—", stats: "Suspended (0 snaps)", note: `${c.suspendedWeeks} wk${c.suspendedWeeks === 1 ? "" : "s"} left` });
+          lines.push(`[SUSP] ${c.name} (${c.pos}) vs ${opp} — Suspended (${c.suspendedWeeks} wk${c.suspendedWeeks === 1 ? "" : "s"} left)`);
+          return;
+        }
+        const prevAvg = getSeasonPerfSummary(c).avgPoints;
+        const calcTrend = (g) => {
+          if (prevAvg === null || !Object.prototype.hasOwnProperty.call(GRADE_POINTS, g)) return "—";
+          const diff = GRADE_POINTS[g] - prevAvg;
+          return diff >= 1.0 ? "▲" : (diff <= -1.0 ? "▼" : "—");
+        };
         const overall = Math.max(35, Math.min(99, Number(c.grade) || 65));
         const ceiling = Math.max(overall, Math.min(99, Number(c.potential) || overall));
         const form = Math.max(-12, Math.min(12, Number(c.careerForm) || 0));
@@ -5680,23 +5768,31 @@
           c.gameLog = Array.isArray(c.gameLog) ? c.gameLog : [];
           c.gameLog.unshift({ year: state.year, week: weekNum, grade: lGrade, stats: st, note: `${growthNote || 'Strong performance'}${spBonus > 0 ? `, +${fmtExact(spBonus)}` : ""}${streakTag}` });
           if (c.gameLog.length > 24) c.gameLog.length = 24;
+          recordClientWeeklyLog(c, { week: weekNum, opponent: opp, stats: st, grade: lGrade, trend: calcTrend(lGrade), status: c.hotStreak >= 2 ? "Hot Streak" : "Consistent" });
           weekEntries.push({ id: c.id, name: c.name, pos: c.pos, grade: lGrade, stats: st, note: `${growthNote || 'Strong performance'}${spBonus > 0 ? `, +${fmtExact(spBonus)}` : ""}${streakTag}` });
-          lines.push(`[${lGrade}] ${c.name} (${c.pos}) — ${st} (${developed ? '+1 OVR from development' : 'strong performance'}${spBonus > 0 ? `, +${fmtExact(spBonus)}` : ""}${streakTag})`);
+          lines.push(`[${lGrade}] ${c.name} (${c.pos}) vs ${opp} — ${st} (${developed ? '+1 OVR from development' : 'strong performance'}${spBonus > 0 ? `, +${fmtExact(spBonus)}` : ""}${streakTag})`);
         } else if (solid) {
           c.trust = Math.min(100, c.trust + 2);
+          c.hotStreak = 0;
+          c.coldStreak = 0;
           const lGrade = Math.random() < 0.5 ? "B+" : "B";
           const st = buildWeeklyStat(c.pos, "B");
           c.gameLog = Array.isArray(c.gameLog) ? c.gameLog : [];
           c.gameLog.unshift({ year: state.year, week: weekNum, grade: lGrade, stats: st, note: `+2% Trust${growthNote}` });
           if (c.gameLog.length > 24) c.gameLog.length = 24;
+          recordClientWeeklyLog(c, { week: weekNum, opponent: opp, stats: st, grade: lGrade, trend: calcTrend(lGrade), status: "Consistent" });
           weekEntries.push({ id: c.id, name: c.name, pos: c.pos, grade: lGrade, stats: st, note: `+2% Trust${growthNote}` });
-          lines.push(`[${lGrade}] ${c.name} (${c.pos}) — ${st} (+2% Trust${growthNote})`);
+          lines.push(`[${lGrade}] ${c.name} (${c.pos}) vs ${opp} — ${st} (+2% Trust${growthNote})`);
         } else {
+          c.hotStreak = 0;
+          c.coldStreak = (c.coldStreak || 0) + 1;
           const lGrade = Math.random() < 0.5 ? "D" : "C-";
           const st = buildWeeklyStat(c.pos, "C");
           const hasPending = state.inbox.some(m => m.dilemma && !m.resolvedChoice);
+          let weekStatus = c.coldStreak >= 2 ? "Slump" : "Consistent";
           if (!hasPending) {
             const isInjury = idx % 2 === 0;
+            if (isInjury) weekStatus = "Injured";
             const msgId = `msg-pulse-${c.id}-${state.year}-${state.monthIdx}-${state.day}`;
             if (isInjury) {
               state.inbox.unshift({
@@ -5736,20 +5832,23 @@
             c.gameLog = Array.isArray(c.gameLog) ? c.gameLog : [];
             c.gameLog.unshift({ year: state.year, week: weekNum, grade: lGrade, stats: st, note: "Alert Triggered" });
             if (c.gameLog.length > 24) c.gameLog.length = 24;
+            recordClientWeeklyLog(c, { week: weekNum, opponent: opp, stats: st, grade: lGrade, trend: calcTrend(lGrade), status: weekStatus });
             weekEntries.push({ id: c.id, name: c.name, pos: c.pos, grade: lGrade, stats: st, note: "Alert Triggered" });
-            lines.push(`[${lGrade}] ${c.name} (${c.pos}) — ${st} (Alert)`);
+            lines.push(`[${lGrade}] ${c.name} (${c.pos}) vs ${opp} — ${st} (Alert)`);
           } else {
             c.trust = Math.max(0, c.trust - 4);
             c.gameLog = Array.isArray(c.gameLog) ? c.gameLog : [];
             c.gameLog.unshift({ year: state.year, week: weekNum, grade: lGrade, stats: st, note: "-4% Trust" });
             if (c.gameLog.length > 24) c.gameLog.length = 24;
+            recordClientWeeklyLog(c, { week: weekNum, opponent: opp, stats: st, grade: lGrade, trend: calcTrend(lGrade), status: weekStatus });
             weekEntries.push({ id: c.id, name: c.name, pos: c.pos, grade: lGrade, stats: st, note: "-4% Trust" });
-            lines.push(`[${lGrade}] ${c.name} (${c.pos}) — ${st} (-4% Trust)`);
+            lines.push(`[${lGrade}] ${c.name} (${c.pos}) vs ${opp} — ${st} (-4% Trust)`);
           }
         }
       });
 
       checkTrustDepartures();
+      if (typeof maybeTriggerWeeklyLegalCrisis === "function") maybeTriggerWeeklyLegalCrisis(weekNum);
 
       const recap = {
         year: state.year,
@@ -5913,16 +6012,44 @@
     }
 
     function checkTrustDepartures() {
-      // Trust has gameplay consequences, but never silently removes signed clients.
-      // Low-trust clients remain signed; warnings are shown in Relationship Retention.
-      return [];
+      // Low trust triggers an interactive retention showdown instead of silent removal.
+      const atRisk = state.prospects.filter(p => p.signed && Number(p.trust) < 35);
+      const triggered = [];
+      atRisk.forEach(c => {
+        const alreadyOpen = state.inbox.some(m => m.dilemma && !m.resolvedChoice && m.dilemma.kind === "retention" && m.dilemma.clientId === c.id);
+        if (alreadyOpen) return;
+        const rivals = state.rivalAgencies || [];
+        const rival = rivals.length ? rivals[Math.floor(Math.random() * rivals.length)].name : "a rival agency";
+        const perkCost = c.grade >= 88 ? 8000 : 5000;
+        state.inbox.unshift({
+          id: `msg-retention-${c.id}-${state.year}-${state.monthIdx}`,
+          unread: true,
+          from: c.name,
+          date: getDateString(),
+          title: `RETENTION ALERT: ${c.name} Considering ${rival}`,
+          body: `${c.name} (${c.pos}) is frustrated with the relationship (Trust ${Math.round(Number(c.trust))}%) and has been taking calls from ${rival}. Step in now or risk losing them.`,
+          dilemma: {
+            isCrisis: true,
+            clientId: c.id,
+            kind: "retention",
+            options: [
+              { label: `Fund VIP Concierge & Marketing Push (-${fmtExact(perkCost)})`, trust: 18, rep: 1, capital: -perkCost, grade: 0, note: `Funded a ${fmtExact(perkCost)} retention package for ${c.name}. Relationship stabilized (+18% Trust).` },
+              { label: "Hold Emergency Sit-Down & Concede Terms ($0)", trust: 8, rep: -2, capital: 0, grade: 0, note: `Held an emergency sit-down with ${c.name} to repair trust (+8% Trust, -2 Rep).` },
+              { label: `Part Ways & Release ${c.name} ($0)`, releaseClient: true, trust: -50, rep: -4, capital: 0, grade: 0, note: `Parted ways with ${c.name}, who left for ${rival} (-4 Rep).` }
+            ]
+          }
+        });
+        triggered.push(c.name);
+      });
+      return triggered;
     }
 
     function handleMonthlyBilling() {
       const signed = state.prospects.filter(p => p.signed);
       signed.forEach(c => {
         if (state.autoCheckIn && state.staff.length > 0) {
-          c.trust = Math.min(100, c.trust + 3);
+          // Auto check-in prevents monthly trust decay; building elite trust still requires active management.
+          c.trust = Math.min(100, c.trust);
         } else {
           c.trust = Math.max(0, c.trust - 2);
         }
@@ -6029,9 +6156,9 @@
             clientId: c.id,
             kind: "financial",
             options: [
-              { label: `Wire Cash Advance (-${fmtExact(advance)}, +18% Trust, +2 Rep)`, trust: 18, rep: 2, capital: -advance, grade: 0, note: `Wired ${fmtExact(advance)} emergency advance to ${c.name} (+18% Trust, +2 Rep).` },
-              { label: "Arrange Bridge Loan ($0, -8% Trust, -3 Rep)", trust: -8, rep: -3, capital: 0, grade: 0, note: `Set up a bridge loan for ${c.name} ($0 cash, -8% Trust, -3 Rep).` },
-              { label: "Decline Request ($0, -22% Trust)", trust: -22, rep: 0, capital: 0, grade: 0, note: `Declined ${c.name}'s cash request ($0 cash, -22% Trust).` }
+              { label: `Wire Cash Advance (-${fmtExact(advance)}) · Protect client focus`, trust: 18, rep: 2, capital: -advance, grade: 0, note: `Wired ${fmtExact(advance)} emergency advance to ${c.name} (+18% Trust, +2 Rep).` },
+              { label: "Arrange Bridge Loan ($0) · Keep agency cash intact", trust: -8, rep: -3, capital: 0, grade: 0, note: `Set up a bridge loan for ${c.name} ($0 cash, -8% Trust, -3 Rep).` },
+              { label: "Decline Request ($0) · Draw a hard boundary", trust: -22, rep: 0, capital: 0, grade: 0, note: `Declined ${c.name}'s cash request ($0 cash, -22% Trust).` }
             ]
           }
         });
@@ -6048,9 +6175,9 @@
             clientId: c.id,
             kind: "suspension",
             options: [
-              { label: "Hire Appeals Attorney (-$10,000, +10% Trust, -2 Rep)", trust: 10, rep: -2, capital: -10000, grade: 0, note: `Hired appeals counsel for ${c.name} (-$10,000, +10% Trust, -2 Rep).` },
-              { label: "Apologize & Cooperate ($0, -12% Trust, +4 Rep)", trust: -12, rep: 4, capital: 0, grade: 0, note: `Cooperated with league discipline for ${c.name} (-12% Trust, +4 Rep).` },
-              { label: "Cut Ties & Drop Client ($0, +6 Rep, Loses Client)", releaseClient: true, trust: -80, rep: 6, capital: 0, grade: 0, note: `Dropped ${c.name} following suspension (+6 Rep, client released).` }
+              { label: "Hire Appeals Attorney (-$10,000) · Fight the league ruling", trust: 10, rep: -2, capital: -10000, grade: 0, note: `Hired appeals counsel for ${c.name} (-$10,000, +10% Trust, -2 Rep).` },
+              { label: "Apologize & Cooperate ($0) · Protect league standing", trust: -12, rep: 4, capital: 0, grade: 0, note: `Cooperated with league discipline for ${c.name} (-12% Trust, +4 Rep).` },
+              { label: "Cut Ties & Drop Client ($0) · Distance the agency", releaseClient: true, trust: -80, rep: 6, capital: 0, grade: 0, note: `Dropped ${c.name} following suspension (+6 Rep, client released).` }
             ]
           }
         });
@@ -6067,9 +6194,9 @@
             clientId: c.id,
             kind: "legal",
             options: [
-              { label: "Full Crisis War Room (-$15,000, +10% Trust, -5 Rep)", trust: 10, rep: -5, capital: -15000, grade: 0, note: `Launched legal & PR war room for ${c.name} (-$15,000, +10% Trust, -5 Rep).` },
-              { label: "Freeze Brands & Lay Low ($0, -10% Trust, -3 Rep)", trust: -10, rep: -3, capital: 0, grade: 0, note: `Froze ${c.name}'s brand activity during legal review (-10% Trust, -3 Rep).` },
-              { label: "Terminate Representation ($0, +5 Rep, Loses Client)", releaseClient: true, trust: -80, rep: 5, capital: 0, grade: 0, note: `Terminated ${c.name} amid legal trouble (+5 Rep, client released).` }
+              { label: "Full Crisis War Room (-$15,000) · Shield client & brands", trust: 10, rep: -5, capital: -15000, grade: 0, note: `Launched legal & PR war room for ${c.name} (-$15,000, +10% Trust, -5 Rep).` },
+              { label: "Freeze Brands & Lay Low ($0) · Wait out the storm", trust: -10, rep: -3, capital: 0, grade: 0, note: `Froze ${c.name}'s brand activity during legal review (-10% Trust, -3 Rep).` },
+              { label: "Terminate Representation ($0) · Protect agency name", releaseClient: true, trust: -80, rep: 5, capital: 0, grade: 0, note: `Terminated ${c.name} amid legal trouble (+5 Rep, client released).` }
             ]
           }
         });
@@ -6086,9 +6213,9 @@
             clientId: c.id,
             kind: "media",
             options: [
-              { label: "Run PR Rehab Tour (-$4,500, +8% Trust, +3 Rep)", trust: 8, rep: 3, capital: -4500, grade: 0, note: `Ran PR rehab tour for ${c.name} (-$4,500, +8% Trust, +3 Rep).` },
-              { label: "Lean Into Villain Arc ($0, +$3,000 Edgy Bonus, -6 Rep)", trust: 4, rep: -6, capital: 3000, grade: 0, note: `Embraced villain brand for ${c.name} (+$3,000 bonus, -6 Rep).` },
-              { label: "Media Blackout ($0, -6% Trust)", trust: -6, rep: 0, capital: 0, grade: 0, note: `Enforced media blackout for ${c.name} (-6% Trust).` }
+              { label: "Run PR Rehab Tour (-$4,500) · Rebuild public image", trust: 8, rep: 3, capital: -4500, grade: 0, note: `Ran PR rehab tour for ${c.name} (-$4,500, +8% Trust, +3 Rep).` },
+              { label: "Lean Into Villain Arc (+$3,000) · Monetize the heat", trust: 4, rep: -6, capital: 3000, grade: 0, note: `Embraced villain brand for ${c.name} (+$3,000 bonus, -6 Rep).` },
+              { label: "Media Blackout ($0) · Go quiet until it blows over", trust: -6, rep: 0, capital: 0, grade: 0, note: `Enforced media blackout for ${c.name} (-6% Trust).` }
             ]
           }
         });
@@ -6097,6 +6224,168 @@
         `BREAKING: ${state.agencyName} facing an emergency crisis involving ${c.pos} ${c.name}!`,
         ...(state.news || [])
       ].slice(0, 14);
+    }
+
+    let activeLegalCrisis = null;
+    const LEGAL_CRISIS_ARCHETYPES = Object.freeze({
+      suspension: {
+        kicker: "LEAGUE POLICY VIOLATION",
+        headline: (c, wks) => `Pending ${wks}-Game Suspension for ${c.name}`,
+        summary: (c, wks) => `The DPF Compliance Office issued a ${wks}-game suspension notice to ${c.name} (${c.pos}) for a league policy violation. Game-week installments pause while suspended, and an appeal must be filed immediately.`,
+        appealCost: 12000,
+        settleCost: 3000
+      },
+      legal: {
+        kicker: "OFF-FIELD LEGAL INCIDENT",
+        headline: (c) => `Misdemeanor Citation & Civil Dispute: ${c.name}`,
+        summary: (c) => `${c.name} (${c.pos}) received an off-field misdemeanor citation that has surfaced in local court records. Sponsors and club leadership are awaiting your agency's legal and PR response.`,
+        appealCost: 10000,
+        settleCost: 2500
+      },
+      conduct: {
+        kicker: "LOCKER ROOM CONDUCT FINE",
+        headline: (c) => `Team Conduct Fine & Media Leak: ${c.name}`,
+        summary: (c) => `${c.team || "Club management"} issued a conduct fine to ${c.name} (${c.pos}) after a locker-room dispute leaked to beat reporters. Decisive handling can contain the fallout.`,
+        appealCost: 6500,
+        settleCost: 1500
+      }
+    });
+
+    function maybeTriggerWeeklyLegalCrisis(weekNum) {
+      const signed = (state.prospects || []).filter(p => p.signed && (Number(p.suspendedWeeks) || 0) === 0);
+      if (!signed.length) return false;
+      const today = getCurrentDayNumber();
+      const eligible = signed.filter(c => !c.lastLegalCrisisDay || today - c.lastLegalCrisisDay >= 28);
+      if (!eligible.length || Math.random() >= 0.035) return false;
+      const client = eligible[Math.floor(Math.random() * eligible.length)];
+      const kinds = ["suspension", "legal", "conduct"];
+      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      return openLegalCrisisModal(client.id, kind);
+    }
+
+    function openLegalCrisisModal(clientId, kind = "suspension") {
+      const c = (state.prospects || []).find(p => String(p.id) === String(clientId) && p.signed)
+        || (state.prospects || []).find(p => p.signed);
+      if (!c) { showNotice("Sign a client before triggering a legal crisis."); return false; }
+      const archetypeKey = Object.prototype.hasOwnProperty.call(LEGAL_CRISIS_ARCHETYPES, kind) ? kind : "suspension";
+      const arch = LEGAL_CRISIS_ARCHETYPES[archetypeKey];
+      const pendingWeeks = archetypeKey === "suspension" ? (2 + Math.floor(Math.random() * 3)) : (archetypeKey === "legal" ? 1 : 0);
+      const brandScore = Math.min(99, Math.max(20, Math.round((Number(c.grade) || 70) * 0.75 + ((c.sponsors || []).length * 6) + (Number(c.brandDelta) || 0))));
+      activeLegalCrisis = {
+        clientId: c.id,
+        kind: archetypeKey,
+        pendingWeeks,
+        appealCost: arch.appealCost,
+        settleCost: arch.settleCost
+      };
+      const canAppeal = state.capital >= arch.appealCost;
+      const canSettle = state.capital >= arch.settleCost;
+      openDrawer(`
+        <div style="background:#0A0B0D;border:1px solid #D4AF37;border-radius:12px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <span class="eyebrow" style="color:#D4AF37;">CRISIS DESK &middot; ${escapeHtml(arch.kicker)}</span>
+            <span class="pill" style="background:rgba(212,175,55,0.14);border-color:#D4AF37;color:#D4AF37;">ACTION REQUIRED</span>
+          </div>
+          <h2 style="margin:0 0 6px;font-family:'Oswald',sans-serif;color:#F5F6F8;">${escapeHtml(arch.headline(c, pendingWeeks))}</h2>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0;">
+            <div style="background:#14161A;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px;">
+              <small style="display:block;color:var(--text-secondary);font-size:10px;">CLIENT</small>
+              <strong style="font-size:12.5px;color:#F5F6F8;">${escapeHtml(c.name)} (${escapeHtml(c.pos)})</strong>
+            </div>
+            <div style="background:#14161A;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px;">
+              <small style="display:block;color:var(--text-secondary);font-size:10px;">TRUST</small>
+              <strong class="font-mono-num" style="font-size:13px;color:${c.trust < 35 ? "var(--status-bad)" : "#D4AF37"};">${Math.round(Number(c.trust) || 0)}%</strong>
+            </div>
+            <div style="background:#14161A;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px;">
+              <small style="display:block;color:var(--text-secondary);font-size:10px;">BRAND SCORE</small>
+              <strong class="font-mono-num" style="font-size:13px;color:#D4AF37;">${brandScore}/99</strong>
+            </div>
+          </div>
+          <p style="font-size:13px;line-height:1.5;color:#C5CBD5;margin:0 0 12px;">${escapeHtml(arch.summary(c, pendingWeeks))}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn-action primary" style="text-align:left;padding:10px 12px;" ${canAppeal ? "" : "disabled"} onclick="resolveLegalCrisisChoice('appeal')">
+              <strong style="display:block;">Aggressive Legal Defense / Appeal (-${fmtExact(arch.appealCost)})</strong>
+              <small style="display:block;opacity:0.85;margin-top:2px;">65% chance to dismiss or halve suspension &middot; +6% Trust &middot; protects Brand</small>
+            </button>
+            <button type="button" class="btn-action" style="text-align:left;padding:10px 12px;background:#14161A;border-color:rgba(212,175,55,0.35);" ${canSettle ? "" : "disabled"} onclick="resolveLegalCrisisChoice('settle')">
+              <strong style="display:block;color:#F5F6F8;">Cooperatively Settle &amp; Issue Statement (-${fmtExact(arch.settleCost)})</strong>
+              <small style="display:block;color:var(--text-secondary);margin-top:2px;">${pendingWeeks > 0 ? `Shortens suspension to ${Math.max(1, pendingWeeks - 1)} wk` : "Minor Brand dip"} &middot; +2 Agency Rep &middot; -3% Trust</small>
+            </button>
+            <button type="button" class="btn-action" style="text-align:left;padding:10px 12px;background:#14161A;border-color:rgba(248,113,113,0.35);" onclick="resolveLegalCrisisChoice('distance')">
+              <strong style="display:block;color:var(--status-bad);">Distance Agency / Let Team Handle It ($0)</strong>
+              <small style="display:block;color:var(--text-secondary);margin-top:2px;">Zero cash cost &middot; -14% Trust (retention risk if below 35%)${pendingWeeks > 0 ? ` &middot; full ${pendingWeeks}-wk suspension` : ""}</small>
+            </button>
+          </div>
+        </div>
+      `);
+      return true;
+    }
+
+    function resolveLegalCrisisChoice(choice) {
+      if (!activeLegalCrisis) return;
+      const { clientId, kind, pendingWeeks, appealCost, settleCost } = activeLegalCrisis;
+      const c = (state.prospects || []).find(p => String(p.id) === String(clientId));
+      if (!c) { activeLegalCrisis = null; closeDrawer(); return; }
+      const arch = LEGAL_CRISIS_ARCHETYPES[kind] || LEGAL_CRISIS_ARCHETYPES.suspension;
+      const today = getCurrentDayNumber();
+      let cost = 0, trustDelta = 0, repDelta = 0, brandDelta = 0, appliedWeeks = 0, summary = "";
+
+      if (choice === "appeal") {
+        if (state.capital < appealCost) { showNotice(`Insufficient capital (${fmtExact(appealCost)} required).`); return; }
+        cost = appealCost;
+        trustDelta = 6;
+        const won = Math.random() < 0.65;
+        appliedWeeks = pendingWeeks > 0 ? (won ? 0 : Math.max(1, Math.floor(pendingWeeks / 2))) : 0;
+        repDelta = won ? 2 : -1;
+        summary = won
+          ? `Legal appeal succeeded for ${c.name}: ${pendingWeeks > 0 ? "suspension dismissed" : "citation/fine cleared"} (-${fmtExact(cost)}, +6% Trust).`
+          : `Legal appeal partially reduced penalty for ${c.name}${appliedWeeks > 0 ? ` (${appliedWeeks}-wk suspension)` : ""} (-${fmtExact(cost)}, +6% Trust).`;
+      } else if (choice === "settle") {
+        if (state.capital < settleCost) { showNotice(`Insufficient capital (${fmtExact(settleCost)} required).`); return; }
+        cost = settleCost;
+        trustDelta = -3;
+        repDelta = 2;
+        brandDelta = -2;
+        appliedWeeks = pendingWeeks > 0 ? Math.max(1, pendingWeeks - 1) : 0;
+        summary = `Settled ${arch.kicker.toLowerCase()} for ${c.name} with joint statement (-${fmtExact(cost)}, +2 Rep, -3% Trust${appliedWeeks > 0 ? `, ${appliedWeeks}-wk suspension` : ""}).`;
+      } else {
+        cost = 0;
+        trustDelta = -14;
+        repDelta = 1;
+        brandDelta = -4;
+        appliedWeeks = pendingWeeks;
+        summary = `Distanced agency from ${c.name}'s ${arch.kicker.toLowerCase()} ($0, -14% Trust${appliedWeeks > 0 ? `, ${appliedWeeks}-wk suspension` : ""}).`;
+      }
+
+      if (cost > 0) {
+        state.capital -= cost;
+        state.transactions.unshift({ date: getDateString(), label: `Crisis legal/PR: ${c.name}`, amount: -cost });
+      }
+      c.trust = Math.min(100, Math.max(0, (Number(c.trust) || 0) + trustDelta));
+      c.brandDelta = (Number(c.brandDelta) || 0) + brandDelta;
+      c.lastLegalCrisisDay = today;
+      if (appliedWeeks > 0) c.suspendedWeeks = Math.max(Number(c.suspendedWeeks) || 0, appliedWeeks);
+      if (repDelta) adjustAgencyReputation(repDelta);
+
+      state.inbox.unshift({
+        id: `msg-legal-res-${c.id}-${state.year}-${state.monthIdx}-${state.day}`,
+        unread: true,
+        from: "Agency Legal & Compliance",
+        date: getDateString(),
+        title: `Resolved: ${arch.headline(c, pendingWeeks)}`,
+        body: summary
+      });
+      state.news = [`CRISIS UPDATE: ${summary}`, ...(state.news || [])].slice(0, 14);
+      activeLegalCrisis = null;
+      checkTrustDepartures();
+      closeDrawer();
+      saveState();
+      renderAll();
+      showNotice(summary);
+    }
+
+    if (typeof window !== "undefined") {
+      window.triggerTestCrisis = (clientId, kind = "suspension") => openLegalCrisisModal(clientId, kind);
     }
 
     function maybeTriggerClientDilemma() {
@@ -7184,6 +7473,15 @@
       state.pendingEvent.lastActionNote = `PICK IS IN: ${team.name} selected ${cl.name} at #${pick} overall!`;
     }
 
+    function draftNonClientLabel(pick, team) {
+      const posList = String(team?.need || "").split(/[^A-Z]+/).filter(Boolean);
+      const pos = posList[0] || POSITIONS_POOL[pick % POSITIONS_POOL.length];
+      const first = PROSPECT_FIRST_NAMES[(pick * 7 + state.year * 3) % PROSPECT_FIRST_NAMES.length];
+      const last = PROSPECT_LAST_NAMES[(pick * 11 + state.year * 5) % PROSPECT_LAST_NAMES.length];
+      const col = COLLEGES[(pick * 5 + state.year) % COLLEGES.length];
+      return `${pos} ${first} ${last} (${col ? col.name : "DPF Combine"})`;
+    }
+
     function draftAdvancePick(count = 1) {
       const ev=state.pendingEvent;
       if(ev?.type!=="DRAFT"||ev.stage!=="TICKER") return;
@@ -7195,7 +7493,7 @@
         const reserve=ev.maxPicks-pick+1<=remaining.length;
         const bubble=remaining.find(cl=>!cl.intervened && pick>=Math.max(1,Math.min(cl.projPick,cl.targetPick)-2));
         if(bubble&&!reserve){
-          ev.tickerLog.unshift({pick,team:team.name,player:`${["QB","WR","OT","EDGE","DB"][pick%5]} Prospect #${pick}`,isClient:false});
+          ev.tickerLog.unshift({pick,team:team.name,player:draftNonClientLabel(pick,team),isClient:false});
           ev.interventionClientId=bubble.id;ev.stage="INTERVENTION";break;
         }
         const ready=remaining.find(cl=>pick>=cl.targetPick && (String(team.need).split(/[^A-Z]+/).includes(cl.pos)||pick>=cl.targetPick+3)) || (reserve?remaining[0]:null);
@@ -7203,7 +7501,7 @@
           assignDraftedClient(ready,team,pick);
           ev.revealedClientId=ready.id;ev.stage="SELECTION";break;
         }
-        ev.tickerLog.unshift({pick,team:team.name,player:`${["QB","WR","OT","EDGE","DB"][pick%5]} Prospect #${pick}`,isClient:false});
+        ev.tickerLog.unshift({pick,team:team.name,player:draftNonClientLabel(pick,team),isClient:false});
       }
       saveState();openEventModal();
     }
@@ -8316,6 +8614,12 @@
         detail: `Trust ${Math.round(Number(atRisk.trust))}%. Losing this client could damage your agency.`,
         action: "Review client", click: `openClientDrawer('${atRisk.id}')`
       };
+      const needsPlan = clients.find(c => !c.careerPlan);
+      if (needsPlan) return {
+        tag: "SET CAREER PLAN", title: needsPlan.name,
+        detail: `${needsPlan.pos} has no active career plan. Meet with them to unlock annual development and draft prep.`,
+        action: "Set plan", click: `openClientConversation('${needsPlan.id}')`
+      };
       const openSlots = Math.max(0, Number(state.rosterCap || 0) - clients.length);
       const prospects = state.prospects.filter(p => !p.signed);
 
@@ -8511,6 +8815,55 @@ function renderSpotlightHtml() {
       showNotice(`${c.name}: ${r.label}. ${r.trust >= 0 ? "+" : ""}${r.trust} trust. Career journal updated.`);
     }
 
+    function dismissOnboardingHint() {
+      state.onboardingDismissed = true;
+      saveState();
+      renderHQ();
+    }
+
+    function renderSeasonMilestoneStrip() {
+      const milestones = [
+        { m: 0, d: 15, date: "Jan 15", label: "Pre-Draft Prep" },
+        { m: 1, d: 15, date: "Feb 15", label: "Scouting Combine" },
+        { m: 2, d: 10, date: "Mar 10", label: "Free Agency" },
+        { m: 3, d: 24, date: "Apr 24", label: "DPF Draft" },
+        { m: 4, d: 5,  date: "May 5",  label: "Transfer Portal" },
+        { m: 5, d: 10, date: "Jun 10", label: "Brand Summit" },
+        { m: 6, d: 20, date: "Jul 20", label: "Training Camp" },
+        { m: 8, d: 7,  date: "Sep 7",  label: "Week 1 Kickoff" }
+      ];
+      const curDay = getDayNumber(state.year, state.monthIdx, state.day);
+      let activeIdx = milestones.findIndex(ms => getDayNumber(state.year, ms.m, ms.d) >= curDay);
+      if (activeIdx === -1) activeIdx = milestones.length - 1;
+      return `
+        <section class="milestone-strip-wrap" style="margin:10px 0 16px;">
+          <div class="milestone-strip-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="milestone-strip-title eyebrow" style="color:#D4AF37;">Season Calendar</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-secondary);">${escapeHtml(getDateString())}</span>
+          </div>
+          <div id="seasonMilestoneStrip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;">
+            ${milestones.map((ms, idx) => {
+              const msDay = getDayNumber(state.year, ms.m, ms.d);
+              const isDone = msDay < curDay;
+              const isActive = idx === activeIdx;
+              const bg = isActive ? "rgba(212,175,55,0.16)" : (isDone ? "#0A0B0D" : "#14161A");
+              const border = isActive ? "#D4AF37" : (isDone ? "rgba(212,175,55,0.28)" : "rgba(255,255,255,0.08)");
+              const badge = isDone ? "DONE" : (isActive ? (msDay === curDay ? "TODAY" : `IN ${msDay - curDay}D`) : "UPCOMING");
+              return `
+                <div style="flex:0 0 auto;min-width:104px;padding:8px 10px;border-radius:10px;background:${bg};border:1px solid ${border};opacity:${isDone ? "0.72" : "1"};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.06em;color:${isActive ? "#D4AF37" : "#8E95A2"};text-transform:uppercase;">${ms.date}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;color:${isActive ? "#D4AF37" : (isDone ? "#9CA3AF" : "#6B7280")};">${badge}</span>
+                  </div>
+                  <div style="font-size:11.5px;font-weight:700;color:${isActive ? "#F5F6F8" : "#C5CBD5"};margin-top:3px;white-space:nowrap;">${ms.label}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
     function renderHQ() {
       const signed = state.prospects.filter(p => p.signed);
       const unsignedTargets = state.prospects
@@ -8532,6 +8885,22 @@ function renderSpotlightHtml() {
             <div class="exec-hero-sub">${escapeHtml(state.hqCity)} &middot; ${escapeHtml(hq.name)} &middot; Tier ${hq.tier}</div>
           </div>
         </section>
+
+        ${renderSeasonMilestoneStrip()}
+
+        ${!state.onboardingDismissed ? `
+        <section class="card" style="background:#14161A;border:1px solid #D4AF37;margin-bottom:10px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <span class="eyebrow" style="color:#D4AF37;">QUICK START GUIDE</span>
+            <button type="button" class="btn-action sm" onclick="dismissOnboardingHint()">Dismiss</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#C5CBD5;line-height:1.4;">
+            <div><strong style="color:#D4AF37;">1. Roster &amp; Logs:</strong> Open your 3 starting clients in <strong>Clients</strong> to review weekly performance logs and set career plans.</div>
+            <div><strong style="color:#D4AF37;">2. Season Calendar:</strong> Track upcoming milestones above and tap <strong>Advance to Next Event</strong> to play Combine, FA &amp; Draft Night.</div>
+            <div><strong style="color:#D4AF37;">3. Agency HQ:</strong> Reinvest commissions in <strong>Agency</strong> to upgrade office tiers and hire specialist staff.</div>
+          </div>
+        </section>
+        ` : ""}
 
         <div class="exec-wire" onclick="openNewsDrawer()">
           <span class="exec-wire-label">WIRE</span>
@@ -8563,37 +8932,29 @@ function renderSpotlightHtml() {
             <div class="exec-event-btns">
               <button type="button" class="btn-action primary sm" onclick="advanceToNextDecision()">${state.pendingEvent ? "Resume Event" : "Advance to Next Event"}</button>
               <button type="button" class="btn-action sm" onclick="advanceDays(7)" ${state.pendingEvent ? "disabled" : ""}>+7 Days</button>
+              ${state.monthIdx >= 8 && state.monthIdx <= 11 ? `<button type="button" class="btn-action sm" onclick="advanceDays(28)" ${state.pendingEvent ? "disabled" : ""}>Sim Month</button>` : ""}
             </div>
           </div>
         </section>
-                <section class="milestone-strip-wrap" style="margin:10px 0 18px;">
-          <div class="milestone-strip-header" style="margin-bottom:8px;">
-            <span class="milestone-strip-title eyebrow">Season Calendar</span>
-          </div>
-          <div id="season-milestone-strip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;">
-            ${[
-              { date: "Jan 15", label: "Pre-Draft", active: next.date?.includes("Jan") },
-              { date: "Feb 24", label: "Combine", active: next.label?.includes("Combine") },
-              { date: "Mar 10", label: "FA Bell", active: next.label?.includes("FA") || next.date?.includes("Mar 10") },
-              { date: "Apr 24", label: "Draft Night", active: next.label?.includes("Draft") },
-              { date: "Jul 20", label: "Camp", active: next.label?.includes("Camp") },
-              { date: "Aug 28", label: "Cutdown", active: next.label?.includes("Cutdown") },
-              { date: "Sep 14", label: "Reg Season", active: state.month === 8 || next.label?.includes("Game Week") },
-              { date: "Nov 3", label: "Trade Ddl", active: next.label?.includes("Trade") },
-              { date: "Dec 28", label: "Crown", active: next.label?.includes("Crown") }
-            ].map(m => `
-              <div style="flex:0 0 auto;min-width:74px;padding:7px 10px;border-radius:10px;background:${m.active ? "rgba(212,184,118,0.16)" : "#14161A"};border:1px solid ${m.active ? "#D4B876" : "rgba(255,255,255,0.08)"};">
-                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.06em;color:${m.active ? "#D4B876" : "#8E95A2"};text-transform:uppercase;">${m.date}</div>
-                <div style="font-size:11px;font-weight:700;color:${m.active ? "#F5F6F8" : "#C5CBD5"};margin-top:2px;white-space:nowrap;">${m.label}</div>
-              </div>
-            `).join("")}
+
+        ${priority ? `
+        <section class="exec-section" style="margin-bottom:14px;border-left:3px solid ${priority.tag === "CLIENT AT RISK" ? "var(--status-warn)" : "var(--accent-gold)"};padding-left:12px;">
+          <div class="exec-event-row">
+            <div style="min-width:0;">
+              <div class="eyebrow" style="color:${priority.tag === "CLIENT AT RISK" ? "var(--status-warn)" : "var(--accent-gold)"};">${escapeHtml(priority.tag)}</div>
+              <div class="exec-event-title">${escapeHtml(priority.title)}</div>
+              <div class="exec-event-meta">${escapeHtml(priority.detail)}</div>
+            </div>
+            <div class="exec-event-btns">
+              <button type="button" class="btn-action sm" onclick="${priority.click}">${escapeHtml(priority.action)}</button>
+            </div>
           </div>
         </section>
+        ` : ""}
 
-          <div class="exec-sectmion-head" style="margin-bottom:0;">
-            <span class="eyebrow">${signed.length ? "YOUR CLIENTS" : "AVAILABLE PROSPECTS"}</span>
-            <button type="button" onclick="switchTab('${signed.length ? "Clients" : "Market"}')" style="background:none;border:0;color:#D4B876;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;cursor:pointer;">VIEW ALL &rsaquo;</button>
-          </div>
+        <div class="exec-section-head" style="margin-bottom:0;">
+          <span class="eyebrow">${signed.length ? "YOUR CLIENTS" : "AVAILABLE PROSPECTS"}</span>
+          <button type="button" onclick="switchTab('${signed.length ? "Clients" : "Market"}')" style="background:none;border:0;color:#D4B876;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.08em;cursor:pointer;">VIEW ALL &rsaquo;</button>
         </div>
 
         <div class="exec-carousel">
@@ -8663,13 +9024,17 @@ function renderSpotlightHtml() {
             const yrsToDraft = (c.stage === "High school" || c.stage === "College") ? Math.max(1, 22 - (c.age || 18)) : 0;
             const draftTag = yrsToDraft > 0 ? ` &middot; Draft in ${yrsToDraft} yr${yrsToDraft === 1 ? "" : "s"}` : "";
             const trustColor = c.trust < 35 ? "var(--status-bad)" : (c.trust >= 75 ? "var(--status-good)" : "var(--accent-gold)");
+            const perf = getSeasonPerfSummary(c);
+            const suspWeeks = Number(c.suspendedWeeks) || 0;
             return `
             <button type="button" class="roster-tile" onclick="openClientDrawer('${c.id}')">
               ${silhouetteSvg(c.pos, 38, c.name)}
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <strong style="font-family:'Oswald',sans-serif;font-size:18px;letter-spacing:0.02em;">${escapeHtml(c.name)}</strong>
+                  ${suspWeeks > 0 ? `<span class="tag-alert">SUSPENDED (${suspWeeks}W)</span>` : ""}
                   ${c.trust < 35 ? `<span class="tag-alert">LOW TRUST</span>` : ""}
+                  ${perf.gamesPlayed > 0 && suspWeeks === 0 ? `<span class="pill" style="font-size:9px;padding:1px 6px;border-color:#D4AF37;color:#D4AF37;">${escapeHtml(perf.seasonGrade)} &middot; ${escapeHtml(perf.status)}</span>` : ""}
                 </div>
                 <span style="font-size:11.5px;color:var(--text-secondary);display:block;margin-top:1px;">${escapeHtml(c.stage)} &middot; ${escapeHtml(c.team)}${draftTag}</span>
                 <span class="tile-status" style="color:${trustColor};">Trust ${c.trust}% &middot; ${c.salary > 0 ? fmtMoney(c.salary) + "/yr" : "Seeking contract"}</span>
@@ -9142,6 +9507,8 @@ function renderSpotlightHtml() {
       if (opt.releaseClient === true || ((msg.dilemma.kind === "suspension" || msg.dilemma.kind === "legal") && optionIdx === 2)) {
         client.signed = false;
         delete client.recruitCounter;
+      } else {
+        checkTrustDepartures();
       }
       msg.resolvedChoice = String(opt.note || opt.label || "Decision recorded.");
       msg.unread = false;
@@ -9328,6 +9695,13 @@ function renderSpotlightHtml() {
     document.getElementById("drawer-mask").addEventListener("click", (e) => {
       if (e.target.id === "drawer-mask") closeDrawer();
     });
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && document.getElementById("drawer-mask")?.classList.contains("open")) {
+          closeDrawer();
+        }
+      });
+    }
 
     // Recruitment is a representation agreement, not a randomized pitch.
     function recruitmentTerms(p) {
@@ -9702,9 +10076,58 @@ function renderSpotlightHtml() {
       openDrawer(`<div class="eyebrow">ATHLETE PROFILE</div><h2>${escapeHtml(c.name)}</h2><p style="font-size:12px;color:var(--text-secondary)">${escapeHtml(c.pos||'Athlete')} · ${escapeHtml(c.stage||'College')}</p>${nav}${body}<button class="btn-action sm" style="margin-top:12px" onclick="closeDrawer()">Close profile</button>`);
     }
 
+    let clientPerfViewMode = "recent";
+    function setClientPerfView(id, mode) {
+      clientPerfViewMode = mode === "full" ? "full" : "recent";
+      openClientDrawer(id);
+    }
+    function renderClientPerformanceHtml(c) {
+      const log = Array.isArray(c?.weeklyLog) ? c.weeklyLog : [];
+      const perf = getSeasonPerfSummary(c);
+      const rows = clientPerfViewMode === "full" ? log : log.slice(0, 3);
+      const safeId = escapeHtml(String(c.id));
+      const gradeColor = (g) => {
+        if (g === "A+" || g === "A" || g === "A-") return "#D4AF37";
+        if (g === "B+" || g === "B" || g === "B-") return "#E5E7EB";
+        if (g === "—" || g === "F" || g === "D") return "var(--status-bad)";
+        return "var(--text-secondary)";
+      };
+      return `
+        <div class="card" style="background:#14161A;border:1px solid rgba(212,175,55,0.22);margin:8px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div>
+              <div class="eyebrow" style="color:#D4AF37;">PERFORMANCE · GAME LOG</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                Season Grade: <strong class="font-mono-num" style="color:#D4AF37;">${escapeHtml(perf.seasonGrade)}</strong>
+                ${perf.gamesPlayed ? ` &middot; ${perf.gamesPlayed}G &middot; ${escapeHtml(perf.status)}` : ""}
+              </div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn-action sm ${clientPerfViewMode === "recent" ? "primary" : ""}" onclick="setClientPerfView('${safeId}','recent')">Last 3</button>
+              <button type="button" class="btn-action sm ${clientPerfViewMode === "full" ? "primary" : ""}" onclick="setClientPerfView('${safeId}','full')">Full Log</button>
+            </div>
+          </div>
+          ${perf.latestStats ? `<div style="font-size:11.5px;color:#F2F4F8;background:#0A0B0D;border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:6px 8px;margin-bottom:8px;">Latest: ${escapeHtml(perf.latestStats)}</div>` : ""}
+          ${rows.length ? `
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              ${rows.map(r => `
+                <div style="display:grid;grid-template-columns:46px 68px 1fr auto;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;background:#0A0B0D;border:1px solid rgba(255,255,255,0.05);font-size:11.5px;">
+                  <span class="font-mono-num" style="color:var(--text-secondary);">W${Number(r.week) || 1}</span>
+                  <span style="color:#F2F4F8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">vs ${escapeHtml(r.opponent || "OPP")}</span>
+                  <span style="color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.stats || "—")}</span>
+                  <span class="font-mono-num" style="font-weight:700;color:${gradeColor(r.grade)};white-space:nowrap;">${escapeHtml(r.grade || "—")} ${escapeHtml(r.trend || "—")}</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div style="font-size:12px;color:var(--text-secondary);padding:6px 0;">No games logged yet.</div>`}
+        </div>
+      `;
+    }
+
     function openClientDrawer(id) {
       const c = state.prospects.find(x => x.id === id);
       if (!c) return;
+      const suspWeeks = Number(c.suspendedWeeks) || 0;
       openDrawer(`
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span class="eyebrow">CLIENT DOSSIER</span>
@@ -9713,17 +10136,19 @@ function renderSpotlightHtml() {
         <div class="prospect-row">
           ${silhouetteSvg(c.pos, 40, c.name)}
           <div class="prospect-meta">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <strong>${c.name}</strong>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>${escapeHtml(c.name)}</strong>
+              ${suspWeeks > 0 ? `<span class="pill" style="background:rgba(248,113,113,0.14);color:var(--status-bad);">SUSPENDED (${suspWeeks}W)</span>` : ""}
               ${c.trust < 35 ? `<span class="pill" style="background:rgba(248,113,113,0.14);color:var(--status-bad);">LOW TRUST</span>` : ""}
             </div>
-            <small>${c.stage} &middot; ${c.team}</small>
+            <small>${escapeHtml(c.stage)} &middot; ${escapeHtml(c.team)}</small>
           </div>
           <div class="prospect-grade">
             <strong class="font-mono-num">${c.grade}</strong>
             <small>OVR</small>
           </div>
         </div>
+        ${renderClientPerformanceHtml(c)}
         <div class="card">
           <div class="line"><span>Annual Salary / NIL</span><strong class="font-mono-num">${c.salary > 0 ? fmtExact(c.salary) + "/yr" : "Unsigned"}</strong></div>
           <div class="line"><span>Guaranteed Total</span><strong class="font-mono-num">${fmtExact(c.guaranteed)}</strong></div>
@@ -9794,7 +10219,9 @@ function renderSpotlightHtml() {
     }
 
     function canClientHoldout(c) {
-      return Boolean(c && c.signed && c.stage === "Pro" && c.team && c.team !== "Unrestricted FA" && ((c.contractYears || 0) <= 2 || (c.trust || 0) < 70));
+      return Boolean(c && c.signed && c.stage === "Pro" && c.team && c.team !== "Unrestricted FA"
+        && c.lastHoldoutYear !== state.year
+        && ((c.contractYears || 0) <= 2 || (c.trust || 0) < 70));
     }
 
     function triggerClientHoldout(id, mode = "restructure") {
@@ -9811,10 +10238,11 @@ function renderSpotlightHtml() {
         state.reputation = Math.max(1, state.reputation - 1);
         c.holdoutActive = false;
         c.holdoutCooldownUntil = today + 21;
+        c.lastHoldoutYear = state.year;
         saveState();
         renderAll();
         openClientDrawer(id);
-        showNotice(`Talked ${c.name} out of holding out (+5% Trust, -1 Rep · 21-day holdout cooldown).`);
+        showNotice(`Talked ${c.name} out of holding out (+5% Trust, -1 Rep).`);
         return;
       }
 
@@ -9822,9 +10250,11 @@ function renderSpotlightHtml() {
       const odds = Math.min(88, Math.max(25, 48 + Math.round(state.reputation * 0.3) + (state.origin === "law" ? 12 : 0) + (state.staff.includes("contracts") ? 10 : 0) - Math.max(0, 50 - c.trust)));
 
       if (Math.random() * 100 <= odds) {
+        const oldSalary = c.salary || 4500000;
         const bumpMult = c.grade >= 88 ? 1.15 : 1.10;
-        const newSalary = Math.round(((c.salary || 4500000) * bumpMult) / 100000) * 100000;
-        const totalFee = Math.round(newSalary * (feePct / 100));
+        const newSalary = Math.round((oldSalary * bumpMult) / 100000) * 100000;
+        const raiseAmount = Math.max(0, newSalary - oldSalary);
+        const totalFee = Math.round(raiseAmount * (feePct / 100));
         const split = splitProContractCommission(c, totalFee);
 
         c.salary = newSalary;
@@ -9833,12 +10263,13 @@ function renderSpotlightHtml() {
         c.trust = Math.min(100, c.trust + 8);
         c.holdoutActive = false;
         c.holdoutCooldownUntil = today + 21;
+        c.lastHoldoutYear = state.year;
 
         state.capital += split.upfront;
         adjustAgencyReputation(3);
         state.careerStats = state.careerStats || { contractVolume: 0, draftPicks: 0, crownWins: 0, dealsClosed: 0 };
         state.careerStats.dealsClosed += 1;
-        state.careerStats.contractVolume += newSalary * Math.max(1, c.contractYears || 1);
+        state.careerStats.contractVolume += raiseAmount * Math.max(1, c.contractYears || 1);
 
         state.transactions.unshift({
           date: getDateString(),
@@ -9861,6 +10292,7 @@ function renderSpotlightHtml() {
       } else {
         c.trust = Math.max(0, c.trust - 7);
         c.holdoutCooldownUntil = today + 21;
+        c.lastHoldoutYear = state.year;
         const departed = checkTrustDepartures();
         saveState();
         renderAll();
@@ -10390,6 +10822,41 @@ function renderSpotlightHtml() {
       return "var(--status-good)";
     }
 
+    function renderFaPitchFactorsHtml(c, target, isPro, m) {
+      const strength = getTeamStrengthInfo(target, isPro);
+      const champScore = Math.min(12, Math.max(0, Math.round(((Number(strength?.score) || 72) - 52) / 3.5)));
+      const roleScore = m.needMatch ? 11 : (c.grade >= 86 ? 9 : 6);
+      const valScore = Math.min(12, Math.max(0, Math.round((m.ratio >= 1 ? 8 + (m.ratio - 1) * 8 : 8 - (1 - m.ratio) * 10) + ((negDraft.gtdPct || 50) - 55) / 25)));
+      const mktTier = isPro ? (TEAM_MARKETS[target.code] || "Mid") : "Regional";
+      const marketScore = mktTier === "Mega" ? 12 : (mktTier === "Large" ? 10 : (mktTier === "Mid" ? 7 : 5));
+      const scheme = getTeamSchemeProfile(target, isPro, c.pos);
+      const schemeScore = scheme?.fit === "Ideal" ? 11 : (scheme?.fit === "Strong" ? 9 : 6);
+      const factors = [
+        { label: "Championship Window", grade: pointsToLetterGrade(champScore) },
+        { label: "Role / Depth Chart Fit", grade: pointsToLetterGrade(roleScore) },
+        { label: "Contract Value & Guarantees", grade: pointsToLetterGrade(valScore) },
+        { label: "Market / Brand Exposure", grade: pointsToLetterGrade(marketScore) },
+        { label: "Scheme & Coaching Fit", grade: pointsToLetterGrade(schemeScore) }
+      ];
+      const gColor = (g) => g.startsWith("A") ? "#D4AF37" : (g.startsWith("B") ? "#E5E7EB" : (g.startsWith("C") ? "#9CA3AF" : "var(--status-bad)"));
+      return `
+        <div class="card" style="background:#14161A;border:1px solid rgba(212,175,55,0.22);margin:8px 0;padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="eyebrow" style="color:#D4AF37;">FREE-AGENCY PITCH FACTORS</span>
+            <span class="font-mono-num" style="font-size:11px;color:#D4AF37;">Acceptance Odds: ${m.odds}%</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            ${factors.map(f => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:6px;background:#0A0B0D;border:1px solid rgba(255,255,255,0.05);font-size:11.5px;">
+                <span style="color:#C5CBD5;">${f.label}</span>
+                <strong class="font-mono-num" style="color:${gColor(f.grade)};">${f.grade}</strong>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
     function renderNegotiationDrawer() {
       const c = state.prospects.find(x => x.id === negDraft.clientId);
       if (!c) return;
@@ -10409,6 +10876,7 @@ function renderSpotlightHtml() {
           <span class="eyebrow">${faLocked ? "PRE-FA SOFT TALKS (MAR 10)" : `NEGOTIATION DESK &middot; ROUND ${negDraft.round}/3`}</span>
           <button type="button" class="btn-action sm" onclick="closeDrawer()">Cancel</button>
         </div>
+        ${renderFaPitchFactorsHtml(c, target, isPro, m)}
         <div style="position:relative;height:68px;border-radius:8px;overflow:hidden;border:1px solid rgba(201,169,98,0.28);">
           <img src="${ART_CONTRACT}" alt="Contract Signing" style="width:100%;height:100%;object-fit:cover;object-position:center;" onerror="this.style.display='none';" />
           <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,12,16,0.92) 0%,rgba(10,12,16,0.35) 100%);display:flex;align-items:center;padding:0 12px;">
@@ -10792,11 +11260,11 @@ function renderSpotlightHtml() {
             return `
               <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div style="min-width:0;">
-                  <strong>${c.name} (${c.pos})</strong>
-                  <small style="display:block;color:${conflictSp || cdLeft > 0 ? "var(--status-bad)" : "var(--text-secondary)"};">${statusText} · Fee ${getMarketingFeePct(c)}% (+${fmtExact(netCommission)})</small>
+                  <strong>${escapeHtml(c.name)} (${escapeHtml(c.pos)})</strong>
+                  <small style="display:block;color:${conflictSp || cdLeft > 0 ? "var(--status-bad)" : "var(--text-secondary)"};">${escapeHtml(statusText)} · Fee ${getMarketingFeePct(c)}% (+${fmtExact(netCommission)})</small>
                 </div>
                 <button type="button" class="btn-action sm primary" ${!eligible ? "disabled" : ""} onclick="executeSponsorDeal('${c.id}', '${sp.id}', ${netCommission}, ${pitchOdds})">
-                  ${btnLabel}
+                  ${escapeHtml(btnLabel)}
                 </button>
               </div>
             `;
@@ -10846,11 +11314,18 @@ function renderSpotlightHtml() {
     function hostClientCheckIn(id) {
       const c = state.prospects.find(x => x.id === id);
       if (!c) return;
+      const today = getCurrentDayNumber();
+      if (c.lastCheckInDay && today - c.lastCheckInDay < 14) {
+        const left = 14 - (today - c.lastCheckInDay);
+        showNotice(`${c.name} recently met with you. Next strategy dinner available in ${left} day${left === 1 ? "" : "s"}.`);
+        return;
+      }
       if (state.capital < 500) {
         showNotice("Insufficient capital ($500 required) for client dinner.");
         return;
       }
       state.capital -= 500;
+      c.lastCheckInDay = today;
       c.trust = Math.min(100, c.trust + 9);
       state.transactions.unshift({ date: getDateString(), label: `Client dinner: ${c.name}`, amount: -500 });
       saveState();
@@ -10861,6 +11336,7 @@ function renderSpotlightHtml() {
     function releaseClient(id) {
       const c = state.prospects.find(x => x.id === id);
       if (!c) return;
+      if (typeof confirm === "function" && !confirm(`Release ${c.name} from ${state.agencyName}? This ends representation immediately.`)) return;
       c.signed = false;
       delete c.recruitCounter;
       closeDrawer();
@@ -11403,6 +11879,16 @@ function renderSpotlightHtml() {
       } else {
         badge.classList.add("hidden");
       }
+      const clientsBadge = document.getElementById("clients-badge");
+      if (clientsBadge) {
+        const clientAlerts = (state.prospects || []).filter(p => p.signed && (Number(p.trust) < 35 || !p.careerPlan)).length;
+        if (clientAlerts > 0) {
+          clientsBadge.textContent = clientAlerts;
+          clientsBadge.classList.remove("hidden");
+        } else {
+          clientsBadge.classList.add("hidden");
+        }
+      }
 
       document.querySelectorAll(".view-panel").forEach(el => el.classList.add("hidden"));
       const activePanel = document.getElementById(`view-${state.activeTab}`);
@@ -11469,12 +11955,12 @@ function renderSpotlightHtml() {
     }
 
     function switchTab(tabName) {
+      if (!["HQ", "Clients", "Market", "Inbox", "Agency"].includes(tabName)) return;
       state.activeTab = tabName;
-      document.querySelectorAll(".view-panel").forEach(el => el.classList.add("hidden"));
-      document.getElementById(`view-${tabName}`).classList.remove("hidden");
-      document.querySelectorAll("nav.bottom-nav button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
+      if (document.getElementById("drawer-mask")?.classList.contains("open")) closeDrawer();
+      const mainEl = document.querySelector("main");
+      if (mainEl) mainEl.scrollTop = 0;
+      if (typeof window !== "undefined" && typeof window.scrollTo === "function") window.scrollTo(0, 0);
       saveState();
       renderAll();
     }
@@ -11607,46 +12093,4 @@ function renderSpotlightHtml() {
       });
     }
   </script>
-<script>
-const SEASON_MILESTONES = [
-  { name: "Scouting Combine", date: "Feb 15", dayIndex: 46 },
-  { name: "Pro Days & FA",    date: "Mar 10", dayIndex: 69 },
-  { name: "DPF Draft",        date: "Apr 24", dayIndex: 114 },
-  { name: "Training Camp",    date: "Jul 25", dayIndex: 206 },
-  { name: "Regular Season",   date: "Sep 07", dayIndex: 250 },
-  { name: "Trade Deadline",   date: "Nov 03", dayIndex: 307 },
-  { name: "Dominion Crown",   date: "Feb 08", dayIndex: 404 }
-];
-
-function renderMilestoneStrip(currentDayIndex) {
-  const el = document.getElementById("season-milestone-strip");
-  if (!el) return;
-  const nextIdx = SEASON_MILESTONES.findIndex(m => m.dayIndex >= currentDayIndex);
-
-  el.innerHTML = SEASON_MILESTONES.map((m, i) => {
-    const isDone = m.dayIndex < currentDayIndex;
-    const isNext = i === nextIdx;
-    const daysAway = m.dayIndex - currentDayIndex;
-    const badge = isDone ? "Done" : (isNext ? (daysAway === 0 ? "Today" : `In ${daysAway}d`) : "");
-    const cls = isDone ? "is-done" : (isNext ? "is-next" : "");
-    return `
-      <div class="milestone-card ${cls}" ${isNext ? 'id="milestone-next"' : ""}>
-        <div class="milestone-dot-row">
-          <span class="milestone-dot"></span>
-          ${badge ? `<span class="milestone-badge">${badge}</span>` : ""}
-        </div>
-        <div class="milestone-name">${m.name}</div>
-        <div class="milestone-date">${m.date}</div>
-      </div>`;
-  }).join("");
-
-  const nextCard = document.getElementById("milestone-next");
-  if (nextCard) {
-    nextCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => renderMilestoneStrip(15));
-</script>
-
 </body></html>
