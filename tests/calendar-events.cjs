@@ -2,7 +2,7 @@ const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
 const elements=new Map(), el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',classList:{add(){},remove(){},contains(){return false}},style:{},addEventListener(){},setAttribute(){},querySelector(){return null}});return elements.get(id)};
 const storage=new Map();
 const ctx=vm.createContext({console,document:{getElementById:el,querySelectorAll:()=>[],documentElement:el('root'),body:{appendChild(){}},createElement:()=>el('created')},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setTimeout(){},clearTimeout(){},window:{},navigator:{}});
-let script=[...fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)][1][1].split('// Boot Application')[0];
+let script=fs.readFileSync(require('path').join(__dirname,'../app.js'),'utf8').split('// Boot Application')[0];
 vm.runInContext(script,ctx);
 const run=s=>vm.runInContext(s,ctx);
 run(`renderAll=()=>{};showNotice=()=>{};queueCareerMilestone=()=>{};state=defaultState();state.started=true;state.prospects=state.prospects.slice(0,3);let p=state.prospects[0];Object.assign(p,{signed:true,stage:'College',pipelineType:'Transfer Portal',grade:85,potential:95,trust:65,portalPriority:'Starting Snaps',team:COLLEGES[0].name,sponsors:[]});let q=state.prospects[1];Object.assign(q,{signed:true,stage:'Pro',pipelineType:'Pro FA',team:getDpfTeams()[0].name,salary:4000000,contractYears:2,guaranteed:1000000,grade:81,potential:90,trust:65,sponsors:[]});state.prospects[2].signed=false;state.monthIdx=4;state.day=4;advanceToNextDecision();`);

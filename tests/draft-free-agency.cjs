@@ -2,7 +2,7 @@ const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
 const elements=new Map(), el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',classList:{add(){},remove(){},contains(){return false}},style:{},addEventListener(){},setAttribute(){},querySelector(){return null}});return elements.get(id)};
 const storage=new Map();
 const ctx=vm.createContext({console,document:{getElementById:el,querySelectorAll:()=>[],documentElement:el('root'),body:{appendChild(){}},createElement:()=>el('created')},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setTimeout(){},clearTimeout(){},window:{},navigator:{}});
-let script=[...fs.readFileSync(require('path').join(__dirname,'../index.html'),'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)][1][1].split('// Boot Application')[0];
+let script=fs.readFileSync(require('path').join(__dirname,'../app.js'),'utf8').split('// Boot Application')[0];
 vm.runInContext(script,ctx);
 const run=s=>vm.runInContext(s,ctx);
 run(`renderAll=()=>{};showNotice=()=>{};queueCareerMilestone=()=>{};state=defaultState();state.started=true;state.prospects=state.prospects.slice(0,3);state.prospects.forEach((p,i)=>Object.assign(p,{signed:true,stage:'Draft prospect',grade:90-i*5,trust:70}));state.monthIdx=3;state.day=23;advanceToNextDecision();`);

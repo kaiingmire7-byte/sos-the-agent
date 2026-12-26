@@ -2,10 +2,8 @@ const assert = require("assert");
 const fs = require("fs");
 const vm = require("vm");
 
-const html = fs.readFileSync("index.html", "utf8");
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const mainScript = scripts.find(s => s.includes("function migrateCareerSave"));
-assert(mainScript, "Main game script not found in index.html");
+const mainScript = fs.readFileSync("app.js", "utf8");
+assert(mainScript.includes("function migrateCareerSave"), "Main game script not found in app.js");
 
 const noop = () => {};
 const makeEl = () => ({
