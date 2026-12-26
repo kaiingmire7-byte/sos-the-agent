@@ -5772,8 +5772,26 @@
           c.hotStreak = (c.hotStreak || 0) + 1;
           c.coldStreak = 0;
           const streakTag = c.hotStreak >= 3 ? " · HOT STREAK" : "";
-          if (c.hotStreak === 3) {
-            // Hot streaks are recognition, not free agency cash grants.
+          if (c.hotStreak === 3 && Array.isArray(c.sponsors) && c.sponsors.length > 0 && c.lastSponsorRenewalYear !== state.year) {
+            c.lastSponsorRenewalYear = state.year;
+            const brandName = c.sponsors[c.sponsors.length - 1];
+            const renewalBonus = Math.min(18000, Math.max(4500, Math.round((Number(c.grade) || 80) * 120)));
+            state.inbox.unshift({
+              id: `msg-sponsor-renew-${c.id}-${state.year}-${weekNum}`,
+              unread: true,
+              from: brandName,
+              date: getDateString(),
+              title: `SPONSOR RENEWAL: ${brandName} Wants to Expand ${c.name}`,
+              body: `Riding a 3-week Hot Streak, ${c.name} (${c.pos}) drew major broadcast attention. ${brandName} is offering an immediate renewal bonus or a bigger market campaign.`,
+              dilemma: {
+                clientId: c.id,
+                kind: "sponsor_renewal",
+                options: [
+                  { label: `Lock In Renewal Bonus (+${fmtExact(renewalBonus)} agency fee · +4% Trust)`, trust: 4, rep: 2, capital: renewalBonus, grade: 0, note: `Locked in ${brandName} renewal for ${c.name} (+${fmtExact(renewalBonus)}, +4% Trust, +2 Rep).` },
+                  { label: "Hold Out for National Tier ($0 now · +8% Trust · -1 Rep)", trust: 8, rep: -1, capital: 0, grade: 0, note: `Passed on early ${brandName} renewal to build ${c.name}'s national leverage (+8% Trust, -1 Rep).` }
+                ]
+              }
+            });
           }
           c.gameLog = Array.isArray(c.gameLog) ? c.gameLog : [];
           c.gameLog.unshift({ year: state.year, week: weekNum, grade: lGrade, stats: st, note: `${growthNote || 'Strong performance'}${spBonus > 0 ? `, +${fmtExact(spBonus)}` : ""}${streakTag}` });
@@ -6577,12 +6595,35 @@
       },
       YEAR_START: {
         render(ev) {
-          const available = state.prospects.filter(p=>!p.signed);
-          return {headerHtml:eventHeading("NEW CAREER YEAR",ev.title),
-            bodyHtml:`<div class="card"><div class="line"><span>Agency capital</span><strong>${fmtExact(state.capital)}</strong></div><div class="line"><span>Market opportunities</span><strong>${available.length}</strong></div>
-              <div class="line"><span>Current clients</span><strong>${state.prospects.filter(p=>p.signed).length}</strong></div><p>New talent is on the board. Sign prospects before the next combine.</p></div>
-              ${available.slice(0,3).map(p=>`<div class="card"><strong>${escapeHtml(p.name)} · ${escapeHtml(p.pos)}</strong><small style="display:block;">${escapeHtml(p.pipelineType || p.stage)}</small></div>`).join("")}`,
-            footerHtml:calendarButton("Explore Recruiting Board","market")+calendarButton("Return to HQ","finish")
+          const signed = state.prospects.filter(p => p.signed);
+          const available = state.prospects.filter(p => !p.signed);
+          const stats = state.careerStats || { contractVolume: 0, draftPicks: 0, crownWins: 0, dealsClosed: 0 };
+          const netCap = Number.isFinite(ev.startCapital) ? state.capital - ev.startCapital : 0;
+          const ranked = [
+            { name: state.agencyName, rep: state.reputation, isUser: true },
+            ...(state.rivalAgencies || []).map(r => ({ name: r.name, rep: r.rep || 0, isUser: false }))
+          ].sort((a, b) => b.rep - a.rep);
+          const agencyRank = Math.max(1, ranked.findIndex(r => r.isUser) + 1);
+          const topClient = signed
+            .map(c => ({ c, perf: getSeasonPerfSummary(c) }))
+            .sort((a, b) => (b.perf.avgPoints ?? -1) - (a.perf.avgPoints ?? -1) || b.c.grade - a.c.grade)[0];
+          return {
+            headerHtml: eventHeading(`YEAR ${Math.max(1, state.year - 1)} REPORT CARD`, ev.title),
+            bodyHtml: `
+              <div class="card" style="background:#14161A;border:1px solid #D4AF37;">
+                <div class="eyebrow" style="color:#D4AF37;">SEASON-IN-REVIEW SUMMARY</div>
+                <div class="line"><span>Agency Capital</span><strong class="font-mono-num">${fmtExact(state.capital)}${netCap !== 0 ? ` (${netCap > 0 ? "+" : ""}${fmtMoney(netCap)})` : ""}</strong></div>
+                <div class="line"><span>Agency Ranking</span><strong class="font-mono-num" style="color:#D4AF37;">#${agencyRank} of ${ranked.length} (${state.reputation} Rep)</strong></div>
+                <div class="line"><span>Active Roster</span><strong class="font-mono-num">${signed.length}/${state.rosterCap} Clients</strong></div>
+                <div class="line"><span>Career Deals / Volume</span><strong class="font-mono-num">${stats.dealsClosed || 0} &middot; ${fmtMoney(stats.contractVolume || 0)}</strong></div>
+                <div class="line"><span>DPF Draft Picks / Crowns</span><strong class="font-mono-num">${stats.draftPicks || 0} &middot; ${stats.crownWins || 0}</strong></div>
+                ${topClient ? `<div class="line"><span>Top Client</span><strong>${escapeHtml(topClient.c.name)} (${escapeHtml(topClient.c.pos)} &middot; ${escapeHtml(topClient.perf.seasonGrade !== "—" ? topClient.perf.seasonGrade : `${topClient.c.grade} OVR`)})</strong></div>` : ""}
+              </div>
+              <div class="card" style="background:#0A0B0D;border:1px solid rgba(255,255,255,0.08);">
+                <div class="eyebrow">NEW CLASS ON THE BOARD (${available.length} AVAILABLE)</div>
+                ${available.slice(0, 3).map(p => `<div class="line"><span><strong>${escapeHtml(p.name)}</strong> &middot; ${escapeHtml(p.pos)}</span><small style="color:#D4AF37;">${escapeHtml(p.pipelineType || p.stage)}</small></div>`).join("")}
+              </div>`,
+            footerHtml: calendarButton("Explore Recruiting Board", "market") + calendarButton("Return to HQ", "finish")
           };
         }
       },
@@ -9814,7 +9855,7 @@ function renderSpotlightHtml() {
           <p style="font-size:14px;line-height:1.5;margin:7px 0 0;">“${t.priority} I'm looking for ${t.askFee}% commission${t.askCash ? " and "+fmtExact(t.askCash)+" in agency-funded training and preparation" : " with no upfront investment required"}.”</p>
         </div>
         ${block ? `<div class="card" style="color:var(--status-warn);">${escapeHtml(block)}</div>` : `
-          ${counter ? `<div class="card" style="border-color:var(--accent-gold);"><div class="eyebrow">COUNTEROFFER · FINAL ROUND</div><p style="margin:6px 0;">“I can meet you at ${counter.fee}% commission and ${fmtExact(counter.cash)} in preparation. That's my counter.”</p><button class="btn-action primary" style="width:100%;" ${state.capital < counter.cash ? "disabled" : ""} onclick="acceptRecruitmentCounter('${safeId}')">Accept counter · ${fmtExact(counter.cash)}</button></div>` : ""}
+          ${counter ? `<div class="card" style="background:#14161A;border:1px solid #D4AF37;"><div class="eyebrow" style="color:#D4AF37;">${counter.rivalName ? `RIVAL BIDDING WAR &middot; ${escapeHtml(counter.rivalName)}` : "COUNTEROFFER &middot; FINAL ROUND"}</div><p style="margin:6px 0;">${counter.rivalName ? `“${escapeHtml(counter.rivalName)} just pitched me ${counter.fee}% commission and ${fmtExact(counter.cash)} in preparation. Match their terms and I'll sign with ${escapeHtml(state.agencyName)}.”` : `“I can meet you at ${counter.fee}% commission and ${fmtExact(counter.cash)} in preparation. That's my counter.”`}</p><button class="btn-action primary" style="width:100%;" ${state.capital < counter.cash ? "disabled" : ""} onclick="acceptRecruitmentCounter('${safeId}')">${counter.rivalName ? `Match ${escapeHtml(counter.rivalName)} · ${fmtExact(counter.cash)}` : `Accept counter · ${fmtExact(counter.cash)}`}</button></div>` : ""}
           <div class="card" style="padding:12px;">
             <div class="eyebrow">${counter ? "YOUR FINAL OFFER" : "YOUR OFFER"}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;"><strong style="font-size:13px;">${feeName}</strong><strong class="font-mono-num" style="font-size:22px;color:var(--accent-gold);">${recruitDraft.fee}%</strong></div>
@@ -9884,7 +9925,9 @@ function renderSpotlightHtml() {
       }
       options.sort((a,b)=>a.distance-b.distance || b.fee-a.fee);
       const chosen=options[0] || {fee:t.askFee,cash:t.askCash};
-      p.recruitCounter={fee:chosen.fee,cash:chosen.cash}; saveState(); openProspectDrawer(id);
+      const rivals = state.rivalAgencies || [];
+      const rivalName = (Number(p.grade) >= 88 && rivals.length) ? rivals[Math.floor(Math.random() * rivals.length)].name : "";
+      p.recruitCounter={fee:chosen.fee,cash:chosen.cash, ...(rivalName ? { rivalName } : {})}; saveState(); openProspectDrawer(id);
     }
     function acceptRecruitmentCounter(id) {
       const p=state.prospects.find(x=>x.id===id); if (!p || recruitmentBlock(p) || !p.recruitCounter) return;
